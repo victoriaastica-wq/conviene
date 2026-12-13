@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conviene</title>
+<meta name="description" content="Conviene te dice con qué medio de pago te conviene pagar hoy para ahorrar más. Promos de bancos y billeteras de Argentina actualizadas todos los días.">
+<meta name="theme-color" content="#1A1836">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Conviene">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap">
+<style>
+:root{--bg:#1A1836;--card:#262248;--line:#3A3263;--line2:#2F2958;--ink:#FBEFEA;--mute:#C7B6C8;--peach:#FFBB94;--coral:#F39590;--rose:#DC586D;--wine:#852E4E;--plum:#42164B;--grad:linear-gradient(140deg,#852E4E 0%,#DC586D 60%,#F39A6E 100%);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--peach)}
+h1,h2,h3{margin:0;line-height:1.1}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 104px)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:12px}
+.grow{flex:1 1 auto}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.card{background:var(--card);border-radius:18px;padding:14px}
+.hero{background:var(--grad);border-radius:24px;padding:16px;color:var(--ink)}
+.btn{min-height:44px;border:0;border-radius:14px;padding:0 16px;background:var(--peach);color:var(--bg);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.line{background:transparent;color:var(--peach);border:1.5px solid var(--peach)}
+.btn.block{width:100%}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:12px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.icon-btn.help{color:var(--peach);font-weight:700;font-size:19px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{min-height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--peach);color:var(--bg);border-color:var(--peach);font-weight:600}
+.chip.add{border-style:dashed;color:var(--peach)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:var(--card);border-radius:14px;padding:3px}
+.seg button{min-height:38px;border:0;border-radius:11px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--peach);color:var(--bg);font-weight:600}
+label.field{display:flex;flex-direction:column;gap:4px}
+label.field>span{font-size:12px;color:var(--mute)}
+input[type=text],input[type=number],input[type=date],input[type=search],input[type=email],select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#14122A;padding:0 12px;font-size:16px;width:100%;outline:none}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:10px}
+.promo{display:flex;gap:12px;align-items:center;cursor:pointer;width:100%;text-align:left;border:0;color:var(--ink)}
+.badge{width:58px;height:58px;border-radius:16px;background:#3A3263;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.badge b{font-size:19px;color:var(--peach);line-height:1}
+.badge span{font-size:10px;color:var(--mute)}
+.tag{font-size:11px;padding:3px 8px;border-radius:8px;background:rgba(26,24,54,.45);display:inline-block}
+.bar{height:10px;border-radius:5px;background:#2E2856;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.empty{text-align:center;color:var(--mute);padding:22px 12px;font-size:15px}
+.big{font-size:40px;font-weight:700;line-height:1.05}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(488px,calc(100% - 24px));height:64px;background:var(--card);border-radius:22px;display:flex;justify-content:space-around;align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nav a{height:44px;min-width:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;padding:0 10px}
+.nav a[aria-current=page]{background:var(--peach);color:var(--bg);padding:0 14px}
+.nav a:not([aria-current=page]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wallet{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -18px;padding:4px 18px 12px}
+.wallet::-webkit-scrollbar{display:none}
+.ccard{width:290px;height:180px;flex:none;scroll-snap-align:center;border:0;border-radius:20px;padding:18px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 24px rgba(0,0,0,.35);position:relative;overflow:hidden;cursor:pointer}
+.ccard::before{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.13)}
+.ccard>*{position:relative}
+.ccard[aria-pressed=true]{outline:3px solid var(--peach);outline-offset:3px}
+.chipgold{width:40px;height:30px;border-radius:6px;background:linear-gradient(135deg,#F3D9A4,#C9A35C)}
+.dots{display:flex;justify-content:center;gap:6px}
+.dots i{height:6px;width:6px;border-radius:3px;background:var(--line)}
+.dots i.on{width:18px;background:var(--peach)}
+.switch{width:50px;height:30px;border-radius:15px;border:0;background:var(--line);padding:3px;display:flex;cursor:pointer;flex:none}
+.switch::after{content:"";width:24px;height:24px;border-radius:50%;background:var(--ink)}
+.switch[aria-checked=true]{background:var(--peach);justify-content:flex-end}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,8,30,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(520px,100%);max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 20px);border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:60;font-weight:600;max-width:90%;text-align:center}
+.tour-on{outline:3px solid var(--peach)!important;outline-offset:4px;border-radius:12px}
+.tour{position:fixed;left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));z-index:50;background:var(--ink);color:var(--bg);border-radius:22px;padding:14px 16px 16px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.tour .t{font-size:18px;font-weight:700;margin:4px 0}
+.tour p{margin:0;font-size:14px;color:#3B3256}
+.tour .btn.ghost{color:var(--bg);border-color:#D9C6CC}
+.tour .btn.dark{background:var(--bg);color:var(--ink)}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--peach);width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+details summary{cursor:pointer;color:var(--peach);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app" aria-live="polite">
+  <p class="mute">Cargando Conviene…</p>
+</main>
+<nav class="nav" aria-label="Menú principal">
+  <a href="#hoy" data-r="hoy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1.2"/><circle cx="14.5" cy="14.5" r="1.2"/></svg><span>Hoy</span></a>
+  <a href="#consultar" data-r="consultar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.3A7.5 7.5 0 1 1 20 11.5z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01"/></svg><span>Consultar</span></a>
+  <a href="#medios" data-r="medios"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Mis medios</span></a>
+  <a href="#ahorro" data-r="ahorro"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg><span>Mi ahorro</span></a>
+</nav>
+<script src="app.js"></script>
+</body>
+</html>
