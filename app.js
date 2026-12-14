@@ -713,32 +713,123 @@ VIEWS.ahorro = () => {
     '<div class="col" data-g="rubros" style="gap:12px"><h2 style="font-size:17px">Por rubro</h2>' + (filas.length ? filas.map(([r, x], i) => '<div class="col" style="gap:6px"><div class="row between small"><b>' + esc(rubroNombre(r)) + '</b><span>' + plata(x.g) + ' <span style="color:var(--peach)">· ahorro ' + plata(x.a) + '</span></span></div><div class="bar"><i style="width:' + (gasto ? (x.g / gasto * 100).toFixed(1) : 0) + '%;background:' + colores[i % colores.length] + '"></i></div></div>').join('') : '<div class="card empty">Todavía no registraste pagos en este período.</div>') + '</div>' +
     '<div class="col" data-g="reintegros" style="gap:8px"><h2 style="font-size:17px">Reintegros por cobrar</h2>' + (pend.length ? pend.map((p) => '<div class="card row"><div class="grow"><b>' + plata(p.ahorro) + '</b><div class="small mute">' + esc(p.comercio || rubroNombre(p.rubro)) + ' · ' + esc(fechaCorta(p.fecha)) + '</div></div><button class="btn sm ghost" data-act="cobrado" data-id="' + esc(p.id) + '">Me llegó</button></div>').join('') : '<div class="small mute">No tenés reintegros pendientes.</div>') + '</div>' +
     (ps.length ? '<details><summary>Ver pagos (' + ps.length + ')</summary><div class="list" style="margin-top:10px">' + ps.slice().sort((x, y) => y.fecha.localeCompare(x.fecha)).map((p) => '<div class="card row"><div class="grow"><b>' + esc(p.comercio || rubroNombre(p.rubro)) + '</b><div class="tiny mute">' + esc(fechaCorta(p.fecha)) + ' · ' + esc(rubroNombre(p.rubro)) + ' · ' + esc(medioNombre(state.medios.find((m) => m.id === p.medioId)) || '—') + '</div></div><div style="text-align:right"><b>' + plata(p.monto) + '</b><div class="tiny" style="color:var(--peach)">-' + plata(p.ahorro) + '</div></div>' + (p.foto ? '<button class="icon-btn" data-act="verticket" data-id="' + esc(p.id) + '" aria-label="Ver foto del ticket"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>' : '') + '<button class="icon-btn" data-act="borrarpago" data-id="' + esc(p.id) + '" aria-label="Borrar pago">×</button></div>').join('') + '</div></details>' : '') +
-    '<button class="btn line block" data-act="excel" data-g="excel">Exportar a Excel</button></div>';
+    consejosCard(ps) + '<button class="btn line block" data-act="excel" data-g="excel">Exportar a Excel (con fotos y consejos)</button></div>';
 };
+function consejosCard(ps) {
+  if (!ps.length) return '';
+  const an = analisis(ps);
+  return '<div class="card col" data-g="consejos" style="gap:10px"><h2 style="font-size:17px">Dónde se va tu plata y cómo ahorrar</h2>' + an.tips.slice(0, 4).map((t) => '<div class="row" style="align-items:flex-start"><span style="color:var(--peach);flex:none">●</span><span class="small">' + esc(t) + '</span></div>').join('') + '</div>';
+}
 AFTER.ahorro = () => {
   const upd = () => { ui.desde = $('#f-d').value; ui.hasta = $('#f-h').value; if (ui.desde && ui.hasta) render(); };
   $('#f-d')?.addEventListener('change', upd); $('#f-h')?.addEventListener('change', upd);
 };
+/* Análisis de gastos y consejos (todo calculado en el celular). */
+function mejorPromoSemana(rubro, monto) {
+  let best = null;
+  for (let k = 0; k < 7; k++) {
+    const d = addDays(hoy(), k);
+    for (const p of promosData.promos) {
+      if (p.rubro !== rubro || !p.dias.includes(d.getDay()) || !vigente(p, d) || !zonaOk(p) || p.tipo === 'cuotas') continue;
+      const ms = misMediosPara(p); if (!ms.length) continue;
+      const bruto = monto * p.pct / 100, ah = p.tope ? Math.min(bruto, p.tope) : bruto;
+      if (!best || ah > best.ahorro) best = { p, m: ms[0], d, ahorro: ah };
+    }
+  }
+  return best;
+}
+function analisis(ps) {
+  const total = ps.reduce((s, p) => s + gastoReal(p), 0), aho = ps.reduce((s, p) => s + (+p.ahorro || 0), 0);
+  const agrupar = (key) => { const m = new Map(); for (const p of ps) { const k = key(p); if (!k) continue; const x = m.get(k) || { k, g: 0, a: 0, n: 0 }; x.g += gastoReal(p); x.a += +p.ahorro || 0; x.n++; m.set(k, x); } return [...m.values()].sort((x, y) => y.g - x.g); };
+  const porRubro = agrupar((p) => p.rubro).map((x) => ({ ...x, nombre: rubroNombre(x.k) }));
+  const porComercio = agrupar((p) => (p.comercio || '').trim()).map((x) => ({ ...x, nombre: x.k }));
+  const umbral = Math.max(3000, Math.round(total * 0.02));
+  const chicas = ps.filter((p) => gastoReal(p) > 0 && gastoReal(p) <= umbral);
+  const hormiga = chicas.length >= 4 ? { n: chicas.length, total: chicas.reduce((s, p) => s + gastoReal(p), 0), umbral } : null;
+  let potencial = 0, sinPromo = 0;
+  for (const p of ps) { if (+p.ahorro > 0 || !p.rubro) continue; sinPromo++; const b = mejorPromoSemana(p.rubro, +p.monto || 0); if (b) potencial += b.ahorro; }
+  const pend = state.pagos.filter((p) => !enCaja(p) && !p.cobrado && p.ahorro > 0).reduce((s, p) => s + (+p.ahorro || 0), 0);
+  const i = (Number(state.perfil.inflacion) || 0) / 100;
+  const cuotas3 = i > 0 ? (1 - [1, 2, 3].reduce((s, k) => s + 1 / 3 / Math.pow(1 + i, k), 0)) * 100 : 0;
+  const tips = [];
+  if (porRubro[0] && total) {
+    const r = porRubro[0], b = mejorPromoSemana(r.k, r.g / Math.max(1, r.n));
+    tips.push('Tu mayor gasto es ' + r.nombre + ': ' + plata(r.g) + ' (' + Math.round(r.g / total * 100) + '% del total).' + (b ? ' Concentrá esas compras el ' + DIAS[b.d.getDay()].toLowerCase() + ' en ' + cadenasDe(b.p.comercio)[0] + ' con ' + medioNombre(b.m) + ' (' + b.p.pct + '% ' + b.p.tipo + (b.p.tope ? ', tope ' + plata(b.p.tope) : '') + ').' : ''));
+  }
+  if (sinPromo && potencial > 0) tips.push('En ' + sinPromo + (sinPromo === 1 ? ' compra' : ' compras') + ' no usaste ninguna promo. Con la mejor promo de la semana para cada rubro podrías haber ahorrado cerca de ' + plata(potencial) + '.');
+  if (hormiga) tips.push('Gastos hormiga: hiciste ' + hormiga.n + ' compras chicas (de hasta ' + plata(hormiga.umbral) + ') que suman ' + plata(hormiga.total) + '. Ponete un tope semanal para esos gastos y anotá en qué se van.');
+  if (porComercio[0] && porComercio[0].n >= 2) tips.push('Donde más gastás es ' + porComercio[0].nombre + ': ' + plata(porComercio[0].g) + ' en ' + porComercio[0].n + ' compras. Fijate qué días tiene promo con tus medios en la pestaña Semana.');
+  if (pend > 0) tips.push('Tenés ' + plata(pend) + ' en reintegros por cobrar. Revisá que lleguen y marcá «Me llegó».');
+  if (cuotas3 > 0) tips.push('Con una inflación de ' + Number(state.perfil.inflacion).toLocaleString('es-AR') + '% mensual, pagar en 3 cuotas sin interés equivale a un descuento de ' + cuotas3.toLocaleString('es-AR', { maximumFractionDigits: 1 }) + '% frente al contado. Si el contado tiene más descuento que eso, conviene el contado.');
+  tips.push('Antes de una compra grande, preguntale a Conviene «qué día me conviene»: muchas promos tienen tope y rinden más repartiendo las compras en la semana.');
+  return { total, aho, porRubro, porComercio, hormiga, potencial, sinPromo, pend, tips };
+}
+
+/* Excel con resumen, detalle, análisis y fotos de tickets (todo se arma en el celular). */
 async function exportarExcel() {
   try {
     toast('Preparando el Excel…');
-    if (!window.XLSX) await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
-    const [a, b] = rango(); const ps = pagosEn(a, b);
-    const porR = new Map();
-    for (const p of ps) { const x = porR.get(p.rubro) || { g: 0, a: 0 }; x.g += gastoReal(p); x.a += +p.ahorro || 0; porR.set(p.rubro, x); }
-    const res = [['Rubro', 'Gasto real', 'Ahorrado', '% ahorro sobre precio lleno']].concat([...porR.entries()].map(([r, x]) => [rubroNombre(r), Math.round(x.g), Math.round(x.a), x.g + x.a ? +(x.a / (x.g + x.a) * 100).toFixed(1) : 0]));
-    const tg = ps.reduce((s, p) => s + gastoReal(p), 0), ta = ps.reduce((s, p) => s + (+p.ahorro || 0), 0);
-    res.push(['Total', Math.round(tg), Math.round(ta), tg + ta ? +(ta / (tg + ta) * 100).toFixed(1) : 0]);
-    const det = [['Fecha', 'Comercio', 'Rubro', 'Medio', 'Pagado', 'Ahorro', 'Gasto real', 'Promo', 'Reintegro', 'Foto del ticket']].concat(ps.map((p) => {
+    if (!window.ExcelJS) await cargarScript('lib/exceljs.min.js');
+    const [a, b] = rango(); const ps = pagosEn(a, b).slice().sort((x, y) => x.fecha.localeCompare(y.fecha));
+    const an = analisis(ps);
+    const wb = new ExcelJS.Workbook(); wb.creator = 'Conviene'; wb.created = new Date();
+    const PESOS = '"$" #,##0';
+    const head = (row) => { row.font = { bold: true, color: { argb: 'FF1A1836' } }; row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFBB94' } }; row.alignment = { vertical: 'middle' }; };
+    const titulo = (ws, t) => { ws.addRow([t]).font = { bold: true, size: 14 }; ws.addRow(['Del ' + a.toLocaleDateString('es-AR') + ' al ' + b.toLocaleDateString('es-AR')]).font = { italic: true, color: { argb: 'FF6B5F7A' } }; ws.addRow([]); };
+
+    const s1 = wb.addWorksheet('Resumen');
+    titulo(s1, 'Conviene · Resumen por rubro');
+    head(s1.addRow(['Rubro', 'Gasto real', 'Ahorrado', '% ahorro sobre precio lleno', 'Compras']));
+    for (const r of an.porRubro) s1.addRow([r.nombre, Math.round(r.g), Math.round(r.a), r.g + r.a ? r.a / (r.g + r.a) : 0, r.n]);
+    const tot = s1.addRow(['Total', Math.round(an.total), Math.round(an.aho), an.total + an.aho ? an.aho / (an.total + an.aho) : 0, ps.length]); tot.font = { bold: true };
+    tot.getCell(2).numFmt = PESOS; tot.getCell(3).numFmt = PESOS; tot.getCell(4).numFmt = '0.0%';
+    s1.columns = [{ width: 18 }, { width: 14, style: { numFmt: PESOS } }, { width: 14, style: { numFmt: PESOS } }, { width: 26, style: { numFmt: '0.0%' } }, { width: 10 }];
+
+    const s2 = wb.addWorksheet('Detalle de pagos');
+    const s4 = ps.some((p) => p.foto) ? wb.addWorksheet('Tickets') : null;
+    titulo(s2, 'Conviene · Detalle de pagos');
+    head(s2.addRow(['Fecha', 'Comercio', 'Rubro', 'Medio', 'Pagado', 'Ahorro', 'Gasto real', 'Promo', 'Reintegro', 'Ticket']));
+    let fila4 = 1;
+    for (const p of ps) {
       const pr = promosData.promos.find((x) => x.id === p.promoId);
-      return [p.fecha, p.comercio || '', rubroNombre(p.rubro), medioNombre(state.medios.find((m) => m.id === p.medioId)) || '', Math.round(+p.monto || 0), Math.round(+p.ahorro || 0), Math.round(gastoReal(p)), pr ? pctTexto(pr) + ' ' + tipoTexto(pr) + ' ' + pr.entidad : '', !enCaja(p) && p.ahorro > 0 ? (p.cobrado ? 'Cobrado' : 'Pendiente') : '', p.foto ? 'Guardada en el celular' : ''];
-    }));
-    const wb = XLSX.utils.book_new();
-    const s1 = XLSX.utils.aoa_to_sheet(res); s1['!cols'] = [{ wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 9 }];
-    const s2 = XLSX.utils.aoa_to_sheet(det); s2['!cols'] = [{ wch: 11 }, { wch: 18 }, { wch: 14 }, { wch: 20 }, { wch: 11 }, { wch: 10 }, { wch: 26 }, { wch: 10 }];
-    XLSX.utils.book_append_sheet(wb, s1, 'Resumen por rubro'); XLSX.utils.book_append_sheet(wb, s2, 'Detalle de pagos');
-    XLSX.writeFile(wb, 'Conviene ' + iso(a) + ' a ' + iso(b) + '.xlsx');
-  } catch (e) { toast('No se pudo generar el Excel. Revisá tu conexión.'); }
+      const [fy, fm, fd] = p.fecha.split('-').map(Number);
+      const row = s2.addRow([new Date(Date.UTC(fy, fm - 1, fd)), p.comercio || '', rubroNombre(p.rubro), medioNombre(state.medios.find((m) => m.id === p.medioId)) || '', Math.round(+p.monto || 0), Math.round(+p.ahorro || 0), Math.round(gastoReal(p)), pr ? pctTexto(pr) + ' ' + tipoTexto(pr) + ' · ' + pr.entidad : '', !enCaja(p) && p.ahorro > 0 ? (p.cobrado ? 'Cobrado' : 'Pendiente') : '', '']);
+      if (p.foto && s4) {
+        let src = null; try { src = await fotos.leer(p.id); } catch (e) {}
+        if (src) {
+          const dim = await new Promise((ok) => { const im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight]); im.onerror = () => ok([600, 900]); im.src = src; });
+          const w = 320, h = Math.round(w * dim[1] / dim[0]), filas = Math.ceil(h / 20) + 2;
+          const t = s4.getRow(fila4); t.getCell(1).value = p.fecha.split('-').reverse().join('/') + ' · ' + (p.comercio || rubroNombre(p.rubro)) + ' · ' + plata(p.monto); t.font = { bold: true };
+          t.getCell(5).value = { text: '← Volver al detalle', hyperlink: "#'Detalle de pagos'!A" + row.number };
+          const id = wb.addImage({ base64: src.replace(/^data:image\/\w+;base64,/, ''), extension: 'jpeg' });
+          s4.addImage(id, { tl: { col: 0, row: fila4 }, ext: { width: w, height: h } });
+          row.getCell(10).value = { text: 'Ver ticket', hyperlink: "#'Tickets'!A" + fila4 };
+          row.getCell(10).font = { color: { argb: 'FF2D5BD8' }, underline: true };
+          fila4 += filas + 1;
+        }
+      }
+    }
+    s2.columns = [{ width: 12, style: { numFmt: 'dd/mm/yyyy' } }, { width: 20 }, { width: 14 }, { width: 22 }, { width: 13, style: { numFmt: PESOS } }, { width: 12, style: { numFmt: PESOS } }, { width: 13, style: { numFmt: PESOS } }, { width: 30 }, { width: 11 }, { width: 12 }];
+    if (s4) s4.columns = [{ width: 12 }, { width: 12 }, { width: 12 }, { width: 12 }, { width: 22 }];
+
+    const s3 = wb.addWorksheet('Análisis y consejos');
+    titulo(s3, 'Conviene · Dónde se va tu plata y cómo ahorrar');
+    head(s3.addRow(['Consejos']));
+    an.tips.forEach((t, k) => { const r = s3.addRow([(k + 1) + '. ' + t]); r.alignment = { wrapText: true, vertical: 'top' }; });
+    s3.addRow([]);
+    head(s3.addRow(['Comercio', 'Gasto real', 'Compras']));
+    for (const c of an.porComercio.slice(0, 10)) s3.addRow([c.nombre, Math.round(c.g), c.n]);
+    s3.addRow([]);
+    if (an.hormiga) { head(s3.addRow(['Gastos hormiga'])); s3.addRow(['Compras de hasta ' + plata(an.hormiga.umbral) + ': ' + an.hormiga.n + ' compras, ' + plata(an.hormiga.total)]); }
+    s3.columns = [{ width: 90 }, { width: 14, style: { numFmt: PESOS } }, { width: 10 }];
+    wb.worksheets.forEach((w, k) => { w.properties.tabColor = { argb: ['FFFFBB94', 'FFF39590', 'FFDC586D', 'FF852E4E'][k % 4] }; });
+
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = url; l.download = 'Conviene ' + iso(a) + ' a ' + iso(b) + '.xlsx';
+    document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('Excel listo');
+  } catch (e) { console.error(e); toast('No se pudo generar el Excel.'); }
 }
 
 /* ---------- Mis medios ---------- */
@@ -815,7 +906,7 @@ const GUIAS = {
   semana: [['[data-g=dias]', 'Elegí el día', 'Los puntitos muestran cuántas promos hay para tus medios.', 'b'], ['[data-g=lista]', 'Promos de ese día', 'Tocá una para ver condiciones.', 't']],
   consultar: [['[data-g=contexto]', 'Dónde y cuándo', 'Tocá la ubicación para usar el GPS o tu barrio, y el radio para buscar a 1, 2 o 5 km. Las promos cambian según el día.', 'b'], ['[data-g=atajos]', 'Atajos rápidos', 'Tocá un rubro y te respondemos al instante.', 'b'], ['[data-g=pedido]', 'Escribí tu pedido', 'Con tus palabras: «tengo que comprar leche y pañales», «cargar nafta el viernes», «qué día me conviene ir al súper», «con mercado pago». El monto es opcional.', 'b'], ['[data-g=res]', 'La mejor opción', 'Dónde ir, a cuántos metros está, con qué pagar y cuánto ahorrás. «Cómo llegar» abre Google Maps.', 't']],
   pagar: [['[data-g=modo]', 'Dos formas de cargar', 'Escribí el importe o usá la foto del ticket: sacala o elegila de la galería.', 'b'], ['[data-g=monto]', 'Importe', 'Cuánto pagaste en total.', 'b'], ['[data-g=datos]', 'Datos de la compra', 'Comercio, medio y fecha. Corregí lo que haga falta.', 'b'], ['[data-g=rubro]', 'Rubro', 'Se detecta solo. Si lo cambiás, la app aprende para la próxima.', 't'], ['[data-g=descuento]', 'Descuento', 'Elegí la promo, si el descuento fue en la caja o te lo devuelven, o cargalo a mano en $ o %.', 't'], ['[data-g=ahorro]', 'Tu ahorro', 'Calculamos el ahorro según la promo y el tope que te queda.', 't'], ['[data-g=guardar]', 'Guardar', 'Suma el pago a Mi ahorro.', 't']],
-  ahorro: [['[data-g=filtro]', 'Filtrá por fecha', 'Elegí un período rápido o un rango exacto.', 'b'], ['[data-g=resumen]', 'Resumen', 'Cuánto ahorraste y gastaste, y la comparación con el período anterior.', 'b'], ['[data-g=rubros]', 'Por rubro', 'En qué gastás más y cuánto ahorrás en cada rubro.', 't'], ['[data-g=reintegros]', 'Reintegros por cobrar', 'Marcá «Me llegó» cuando el banco te devuelva la plata.', 't'], ['[data-g=excel]', 'Exportar a Excel', 'Bajá el resumen y el detalle del período elegido.', 't']],
+  ahorro: [['[data-g=filtro]', 'Filtrá por fecha', 'Elegí un período rápido o un rango exacto.', 'b'], ['[data-g=resumen]', 'Resumen', 'Cuánto ahorraste y gastaste, y la comparación con el período anterior.', 'b'], ['[data-g=rubros]', 'Por rubro', 'En qué gastás más y cuánto ahorrás en cada rubro.', 't'], ['[data-g=reintegros]', 'Reintegros por cobrar', 'Marcá «Me llegó» cuando el banco te devuelva la plata.', 't'], ['[data-g=consejos]', 'Consejos', 'Dónde gastás más, gastos hormiga y cómo ahorrar según tus compras.', 't'], ['[data-g=excel]', 'Exportar a Excel', 'Resumen, detalle con link a cada ticket, análisis con consejos y las fotos de los tickets.', 't']],
   medios: [['[data-g=agregar]', 'Agregar un medio', 'Sumá tarjetas, billeteras o efectivo. Solo el nombre.', 'b'], ['[data-g=wallet]', 'Tu billetera', 'Deslizá para ver tus medios y tocá uno para editarlo.', 'b'], ['[data-g=apodo]', 'Apodo', 'Ponele el nombre que quieras. Así aparece en las recomendaciones.', 't'], ['[data-g=activo]', 'Usar en recomendaciones', 'Apagalo para pausar un medio sin borrarlo.', 't']],
   ajustes: [['[data-g=cercania]', 'Cercanía', 'Activá el GPS para ver sucursales reales cerca y elegí hasta cuántos km buscar.', 'b'], ['[data-g=zona]', 'Tu zona', 'Tu barrio se usa para buscar en Google Maps. La zona filtra promos de Provincia.', 'b'], ['[data-g=inflacion]', 'Inflación', 'Sirve para saber cuánto ganás pagando en cuotas sin interés.', 'b'], ['[data-g=respaldo]', 'Respaldo', 'Bajá una copia de tus datos para no perderlos si cambiás de celular.', 't']]
 };

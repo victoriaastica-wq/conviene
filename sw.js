@@ -1,5 +1,5 @@
 // Conviene: funciona sin conexión. Las promos se buscan primero en la red.
-const CACHE = 'conviene-v2';
+const CACHE = 'conviene-v3';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'promos.json'];
 
 self.addEventListener('install', (e) => {
