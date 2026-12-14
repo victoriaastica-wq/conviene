@@ -863,7 +863,7 @@ function formMedio(m) {
     '<label class="field"><span>Tipo</span><select id="fm-t">' + Object.entries(TIPOS).map(([k, v]) => '<option value="' + k + '"' + (k === m.tipo ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
     '<label class="field"><span>Red de la tarjeta (opcional)</span><select id="fm-r">' + ['', 'Visa', 'Mastercard', 'Cabal', 'Amex', 'Otra'].map((r) => '<option value="' + r + '"' + (r === m.red ? ' selected' : '') + '>' + (r || 'No sé / no aplica') + '</option>').join('') + '</select></label>' +
     '<label class="row between"><span>La uso con MODO</span><input type="checkbox" id="fm-m"' + (m.modo ? ' checked' : '') + ' style="width:24px;height:24px"></label>' +
-    '<label class="field"><span>Apodo</span><input type="text" id="fm-a" value="' + esc(m.apodo) + '" placeholder="Ej.: Visa Vicky, Tarjeta para el súper" maxlength="40"></label>' +
+    '<label class="field"><span>Apodo</span><input type="text" id="fm-a" value="' + esc(m.apodo) + '" placeholder="Ej.: Visa principal, Tarjeta para el súper" maxlength="40"></label>' +
     '<label class="field"><span>Color de la tarjeta</span><input type="color" id="fm-c" value="' + esc(m.color) + '" style="width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#14122A"></label>' +
     '<p class="tiny mute" style="margin:0">No cargues números de tarjeta: no hacen falta.</p>' +
     '<button class="btn block">Guardar</button></form>', (el) => {
