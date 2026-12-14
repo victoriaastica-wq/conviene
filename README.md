@@ -7,7 +7,7 @@ Abrí el link en el celular y elegí **"Agregar a pantalla de inicio"** (Android
 
 ## Qué hace
 - **Hoy y Semana:** promos vigentes para tus medios, día por día.
-- **Consultar:** escribís "tengo que ir al súper" y te dice a qué cadena ir, con qué pagar y cuánto ahorrás. Abre Google Maps para ver la sucursal más cercana.
+- **Consultar:** escribís lo que necesitás ("tengo que comprar leche y pañales", "qué día me conviene cargar nafta") y te dice a qué cadena ir, la sucursal más cercana dentro de 1, 2 o 5 km, con qué pagar y cuánto ahorrás.
 - **Registrar pago:** importe a mano o foto del ticket (se lee en el celular). El rubro se detecta solo y aprende de tus correcciones. Descuenta los topes ya usados.
 - **Mi ahorro:** gasto y ahorro por rubro, filtro de fechas, reintegros por cobrar y exportación a Excel.
 - **Mis medios:** tus tarjetas y billeteras con apodo, color y pausa.
@@ -16,6 +16,8 @@ Abrí el link en el celular y elegí **"Agregar a pantalla de inicio"** (Android
 - Los datos de cada persona quedan **solo en su celular** (almacenamiento del navegador). No hay cuentas ni servidores.
 - Nunca se piden números de tarjeta, CVV, claves ni datos bancarios.
 - En Ajustes se puede descargar una copia para pasar los datos a otro celular.
+- **Ubicación:** solo si el usuario la activa. Se redondea a ~100 m y se usa para consultar sucursales cercanas en OpenStreetMap; no se guarda en ningún servidor propio.
+- **Tickets:** se leen en el celular con Tesseract (incluido en `ocr/`). La foto se guarda solo si el usuario lo elige, y solo en su celular.
 
 ## Promos
 `promos.json` se actualiza automáticamente todos los días con promociones públicas publicadas por bancos, billeteras y medios. Siempre conviene confirmar en la app del banco antes de pagar.

@@ -25,11 +25,18 @@ const ALIAS = { 'Cuenta DNI': ['Cuenta DNI', 'Banco Provincia'] };
 const TIPOS = { credito: 'Crédito', debito: 'Débito', billetera: 'Billetera', efectivo: 'Efectivo' };
 const CADENAS = ['Coto', 'Carrefour', 'Día', 'Dia', 'ChangoMás', 'Changomas', 'Chango Más', 'Jumbo', 'Disco', 'Vea', 'La Anónima', 'Josimar', 'Vital', 'Maxiconsumo', 'Diarco', 'Makro', 'YPF', 'Shell', 'Axion', 'Puma', 'Farmacity', 'Simplicity', 'Get the Look'];
 const RUBRO_PALABRAS = {
-  super: ['super', 'súper', 'supermercado', 'mercaderia', 'mercadería', 'compras', 'coto', 'carrefour', 'jumbo', 'disco', 'vea', 'chango', 'changomas', 'changomás', 'anonima', 'anónima', 'vital', 'diarco', 'makro', 'maxiconsumo', 'mayorista'],
-  nafta: ['nafta', 'combustible', 'cargar', 'tanque', 'gasoil', 'ypf', 'shell', 'axion', 'puma', 'estacion', 'estación'],
-  farmacia: ['farmacia', 'remedio', 'remedios', 'medicamento', 'medicamentos', 'perfumeria', 'perfumería', 'farmacity'],
-  cercania: ['carniceria', 'carnicería', 'verduleria', 'verdulería', 'almacen', 'almacén', 'feria', 'cercania', 'cercanía', 'panaderia', 'panadería', 'kiosco', 'pescaderia', 'pescadería', 'granja'],
-  comer: ['comer', 'restaurant', 'restaurante', 'resto', 'bar', 'cafe', 'café', 'delivery', 'pizza', 'cena', 'almuerzo']
+  super: ['super', 'supermercado', 'supermercados', 'mercaderia', 'compras', 'compra del mes', 'changuito', 'mayorista', 'leche', 'yogur', 'yogurt', 'queso', 'manteca', 'fideos', 'arroz', 'aceite', 'yerba', 'azucar', 'harina', 'galletitas', 'gaseosa', 'gaseosas', 'coca', 'agua mineral', 'cerveza', 'vino', 'lavandina', 'detergente', 'jabon', 'shampoo', 'papel higienico', 'rollo de cocina', 'panales', 'limpieza', 'conservas', 'congelados', 'golosinas', 'snacks', 'cafe molido', 'dulce de leche', 'mermelada', 'coto', 'carrefour', 'jumbo', 'disco', 'vea', 'chango', 'changomas', 'anonima', 'vital', 'diarco', 'makro', 'maxiconsumo', 'josimar', 'toledo'],
+  nafta: ['nafta', 'combustible', 'cargar nafta', 'llenar el tanque', 'tanque', 'gasoil', 'diesel', 'gnc', 'infinia', 'v-power', 'estacion de servicio', 'ypf', 'shell', 'axion', 'puma'],
+  farmacia: ['farmacia', 'remedio', 'remedios', 'medicamento', 'medicamentos', 'pastillas', 'receta', 'ibuprofeno', 'paracetamol', 'aspirina', 'antibiotico', 'protector solar', 'curitas', 'vitaminas', 'perfumeria', 'farmacity', 'simplicity'],
+  cercania: ['carniceria', 'carne', 'asado', 'pollo', 'milanesas', 'verduleria', 'verdura', 'verduras', 'fruta', 'frutas', 'papas', 'tomates', 'almacen', 'feria', 'panaderia', 'pan', 'facturas', 'huevos', 'fiambre', 'fiambreria', 'pescaderia', 'pescado', 'granja', 'kiosco', 'dietetica', 'cercania'],
+  comer: ['comer afuera', 'salir a comer', 'restaurant', 'restaurante', 'resto', 'bar', 'cafeteria', 'delivery', 'pizza', 'sushi', 'hamburguesa', 'hamburguesas', 'helado', 'heladeria', 'empanadas', 'cena', 'almuerzo', 'merienda', 'pedidosya', 'rappi']
+};
+const MEDIO_PALABRAS = {
+  'Banco Nación': ['nacion', 'bna'], 'Banco Galicia': ['galicia'], 'Mercado Pago': ['mercado pago', 'mercadopago', 'mp'], 'Cuenta DNI': ['cuenta dni', 'dni'],
+  'MODO': ['modo'], 'Naranja X': ['naranja'], 'Ualá': ['uala'], 'Banco Santander': ['santander'], 'BBVA': ['bbva', 'frances'], 'Banco Macro': ['macro'],
+  'Banco Ciudad': ['banco ciudad'], 'Banco Provincia': ['provincia', 'bapro'], 'Personal Pay': ['personal pay'], 'Brubank': ['brubank'], 'ICBC': ['icbc'],
+  'Banco Credicoop': ['credicoop'], 'Banco Comafi': ['comafi'], 'Banco Patagonia': ['patagonia'], 'Banco Supervielle': ['supervielle'],
+  'Banco Hipotecario': ['hipotecario'], 'Prex': ['prex'], 'App YPF': ['app ypf'], 'Tarjeta Carrefour': ['tarjeta carrefour'], 'Efectivo': ['efectivo', 'cash']
 };
 const FALLBACK_PROMOS = { actualizado: null, promos: [] };
 
@@ -56,7 +63,7 @@ const parseMonto = (s) => {
 };
 
 /* ---------- Estado (solo en este dispositivo) ---------- */
-const BASE = { perfil: { barrio: '', zona: 'CABA', inflacion: 2.5, guia: true, visto: {} }, medios: [], pagos: [], rubrosCustom: [], aprendizaje: {}, alta: false };
+const BASE = { perfil: { barrio: '', zona: 'CABA', inflacion: 2.5, guia: true, visto: {}, radio: 2, gps: false }, medios: [], pagos: [], rubrosCustom: [], aprendizaje: {}, alta: false };
 let state = load();
 let promosData = FALLBACK_PROMOS;
 function load() {
@@ -145,7 +152,7 @@ function calcular(p, monto, d) {
   return { ahorro, nota };
 }
 
-function recomendar({ rubro, monto, comercio, fecha }) {
+function recomendar({ rubro, monto, comercio, fecha, medios }) {
   const d = fecha || hoy();
   const ms = monto || 50000;
   const c = norm(comercio);
@@ -154,6 +161,7 @@ function recomendar({ rubro, monto, comercio, fecha }) {
     if (p.rubro !== rubro || !p.dias.includes(d.getDay()) || !vigente(p, d) || !zonaOk(p)) continue;
     if (c && !norm(p.comercio).includes(c) && !/adherid|cercan|feria/.test(norm(p.comercio))) continue;
     for (const m of misMediosPara(p)) {
+      if (medios && medios.length && !medios.includes(m.id)) continue;
       const r = calcular(p, ms, d);
       ops.push({ p, m, ...r });
     }
@@ -162,29 +170,116 @@ function recomendar({ rubro, monto, comercio, fecha }) {
   return { ops, montoUsado: ms, supuesto: !monto };
 }
 
-/* Lectura de pedidos en lenguaje simple. */
+/* Lectura de pedidos en lenguaje libre (sin IA ni servidores: todo en el celular). */
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function tieneFrase(t, toks, w) {
+  w = norm(w);
+  if (w.includes(' ')) return t.includes(w) ? 2 : 0;
+  if (toks.includes(w)) return 2;
+  if (w.length >= 5) for (const k of toks) if (k.length >= 4 && lev(k, w) <= (w.length >= 8 ? 2 : 1)) return 1;
+  return 0;
+}
 function interpretar(txt) {
-  const t = norm(txt);
-  let rubro = null;
-  for (const [id, words] of Object.entries(RUBRO_PALABRAS)) if (words.some((w) => new RegExp('\\b' + norm(w) + '\\b').test(t))) { rubro = id; break; }
+  const t = ' ' + norm(txt).replace(/[^a-z0-9$.,\s-]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const toks = t.trim().split(' ');
+  const puntos = {};
+  for (const [id, words] of Object.entries(RUBRO_PALABRAS)) puntos[id] = words.reduce((s, w) => s + tieneFrase(t, toks, w), 0);
+  if (/\b(nafta|combustible|gasoil|gnc|tanque)\b/.test(t)) puntos.nafta += 5;
   let comercio = '';
   for (const k of CADENAS) { if (/^d[ií]a$/i.test(k)) continue; if (new RegExp('\\b' + norm(k) + '\\b').test(t)) { comercio = k.replace(/Changomas|Chango Más/, 'ChangoMás'); break; } }
   if (!comercio && /\b(al|en|del|super|supermercado|supermercados) dia\b/.test(t)) comercio = 'Día';
-  if (comercio && !rubro) rubro = ['YPF', 'Shell', 'Axion', 'Puma'].includes(comercio) ? 'nafta' : /farm|simplic|look/i.test(comercio) ? 'farmacia' : 'super';
+  if (comercio) { const r = ['YPF', 'Shell', 'Axion', 'Puma'].includes(comercio) ? 'nafta' : /farm|simplic|look/i.test(comercio) ? 'farmacia' : 'super'; puntos[r] += 5; }
+  let rubro = null, max = 0;
+  for (const [id, v] of Object.entries(puntos)) if (v > max) { max = v; rubro = id; }
   let monto = 0;
-  const m = t.match(/\$?\s?(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{1,2})?\s*(mil|k|lucas)?\b/);
-  if (m) { monto = parseMonto(m[1]); if (m[2]) monto *= 1000; if (monto < 100 && !m[2]) monto = 0; }
-  let fecha = hoy();
+  const m = t.match(/\$?\s?(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{1,2})?\s*(mil|k|lucas|luca)?\b/);
+  if (m) { monto = parseMonto(m[1]); if (m[2]) monto *= 1000; if (monto < 500 && !m[2]) monto = 0; }
+  let fecha = hoy(), semana = false;
+  const nombres = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+  const di = nombres.findIndex((n) => new RegExp('\\b' + n + '\\b').test(t));
   if (/\bpasado manana\b/.test(t)) fecha = addDays(hoy(), 2);
-  else if (/\bmanana\b/.test(t)) fecha = addDays(hoy(), 1);
-  else {
-    const nombres = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
-    const i = nombres.findIndex((n) => new RegExp('\\b' + n + '\\b').test(t));
-    if (i >= 0) { const dif = (i - hoy().getDay() + 7) % 7; fecha = addDays(hoy(), dif); }
+  else if (/\bmanana\b/.test(t) && !/\b(a la|por la|esta) manana\b/.test(t)) fecha = addDays(hoy(), 1);
+  else if (di >= 0) fecha = addDays(hoy(), (di - hoy().getDay() + 7) % 7);
+  else if (/\b(finde|fin de semana)\b/.test(t)) { const g = hoy().getDay(); fecha = g === 0 || g === 6 ? hoy() : addDays(hoy(), 6 - g); }
+  if (di < 0 && /\b(que dia|cual dia|cuando me conviene|cuando conviene|esta semana|en la semana|proximos dias|mejor dia)\b/.test(t)) semana = true;
+  const medios = [];
+  for (const md of state.medios) {
+    const ap = norm(md.apodo);
+    const pal = MEDIO_PALABRAS[md.entidad] || [norm(md.entidad)];
+    if ((ap.length >= 4 && t.includes(' ' + ap + ' ')) || pal.some((w) => new RegExp('\\b' + w + '\\b').test(t))) medios.push(md.id);
   }
-  return { rubro, comercio, monto, fecha };
+  return { rubro, comercio, monto, fecha, semana, medios };
 }
 const mapsUrl = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ' cerca de ' + (state.perfil.barrio ? state.perfil.barrio + ', ' + (state.perfil.zona === 'PBA' ? 'Provincia de Buenos Aires' : 'CABA') : 'mí'));
+
+/* Cercanía: sucursales reales con OpenStreetMap (gratis). La ubicación se redondea a ~100 m y no se guarda en ningún servidor. */
+let loc = null;
+const cachePOI = new Map();
+const radioKm = () => Number(state.perfil.radio) || 2;
+const r3 = (x) => Math.round(x * 1000) / 1000;
+async function ubicacion(forzarGPS) {
+  if (loc && !forzarGPS && Date.now() - loc.t < 10 * 60e3 && (loc.fuente === 'gps') === !!state.perfil.gps) return loc;
+  if ((state.perfil.gps || forzarGPS) && navigator.geolocation) {
+    try {
+      const p = await new Promise((ok, mal) => navigator.geolocation.getCurrentPosition(ok, mal, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 }));
+      loc = { lat: r3(p.coords.latitude), lon: r3(p.coords.longitude), fuente: 'gps', label: 'Tu ubicación', t: Date.now() };
+      if (!state.perfil.gps) { state.perfil.gps = true; save(); }
+      return loc;
+    } catch (e) { if (forzarGPS) toast('No pudimos usar tu ubicación. Revisá el permiso del navegador.'); }
+  }
+  const b = state.perfil.barrio; if (!b) return null;
+  const k = KEY + '.geo.' + norm(b) + '.' + state.perfil.zona;
+  try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c) { loc = { ...c, fuente: 'barrio', label: b, t: Date.now() }; return loc; } } catch (e) {}
+  const q = b + ', ' + (state.perfil.zona === 'PBA' ? 'Provincia de Buenos Aires' : 'Ciudad Autónoma de Buenos Aires') + ', Argentina';
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&accept-language=es&q=' + encodeURIComponent(q));
+  const j = await r.json(); if (!Array.isArray(j) || !j.length) return null;
+  const v = { lat: r3(+j[0].lat), lon: r3(+j[0].lon) };
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  loc = { ...v, fuente: 'barrio', label: b, t: Date.now() };
+  return loc;
+}
+const FILTRO_OSM = {
+  super: ['nwr[shop~"^(supermarket|convenience|wholesale)$"]'],
+  nafta: ['nwr[amenity=fuel]'],
+  farmacia: ['nwr[amenity=pharmacy]', 'nwr[shop=chemist]'],
+  cercania: ['nwr[shop~"^(butcher|greengrocer|bakery|convenience|deli|seafood|farm|dairy)$"]', 'nwr[amenity=marketplace]'],
+  comer: ['nwr[amenity~"^(restaurant|cafe|fast_food|ice_cream)$"]']
+};
+function dist(a, b, c, d) { const R = 6371e3, t = Math.PI / 180; const x = Math.sin((c - a) * t / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin((d - b) * t / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+const distTxt = (m) => m < 1000 ? Math.max(50, Math.round(m / 50) * 50) + ' m' : (m / 1000).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' km';
+async function lugaresCerca(rubro, l, km) {
+  const f = FILTRO_OSM[rubro]; if (!f) return [];
+  const R = Math.round(km * 1000);
+  const key = rubro + '|' + l.lat + '|' + l.lon + '|' + R;
+  if (cachePOI.has(key)) return cachePOI.get(key);
+  const q = '[out:json][timeout:20];(' + f.map((x) => x + '(around:' + R + ',' + l.lat + ',' + l.lon + ');').join('') + ');out center tags 400;';
+  let j = null;
+  for (const srv of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+    try { const r = await fetch(srv, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }); if (r.ok) { j = await r.json(); break; } } catch (e) {}
+  }
+  if (!j) throw new Error('sin datos');
+  const out = (j.elements || []).map((e) => {
+    const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, t = e.tags || {};
+    return { lat, lon, nombre: [t.brand, t.name].filter(Boolean).join(' '), titulo: t.name || t.brand || '', dir: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' '), d: dist(l.lat, l.lon, lat, lon) };
+  }).filter((x) => x.lat != null).sort((a, b) => a.d - b.d);
+  cachePOI.set(key, out);
+  return out;
+}
+const cadenasDe = (comercio) => comercio.split(/,| o /).map((x) => x.trim()).filter(Boolean);
+const generico = (comercio) => /adherid|cercan|feria|mercados/.test(norm(comercio));
+const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function sucursal(comercio, pois) {
+  if (generico(comercio)) return pois[0] || null;
+  const res = cadenasDe(comercio).map((c) => new RegExp('\\b' + escRe(norm(c).replace(/\s+/g, ' ')) + '\\b'));
+  return pois.find((p) => { const n = norm(p.nombre); return res.some((re) => re.test(n) || re.test(n.replace(/\s+/g, ''))); }) || null;
+}
+const comoLlegar = (p) => 'https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon;
 
 /* ---------- UI comunes ---------- */
 let toastT;
@@ -315,141 +410,275 @@ VIEWS.semana = () => {
 };
 
 /* ---------- Consultar (asistente) ---------- */
+const NO_ENTENDI = '<div class="card col" style="gap:10px"><b>No me quedó claro qué querés comprar.</b><span class="small mute">Probá con algo como «tengo que comprar leche y fideos», «cargar nafta el viernes» o «qué día me conviene ir al súper». O tocá un rubro:</span><div class="chips">' + ['super', 'nafta', 'farmacia', 'cercania'].map((r) => '<button class="chip" data-act="atajo" data-r="' + r + '">' + { super: 'Súper', nafta: 'Nafta', farmacia: 'Farmacia', cercania: 'Cercanía' }[r] + '</button>').join('') + '</div></div>';
 VIEWS.consultar = () => {
   const c = ui.consulta || {};
+  const ub = state.perfil.gps ? 'Mi ubicación' : (state.perfil.barrio || 'Elegí tu zona');
   return '<div class="col" style="gap:14px">' +
     '<div class="row"><h1 class="grow" style="font-size:24px;font-weight:600">Preguntale a Conviene</h1>' + HELP + '</div>' +
-    '<div class="chips" data-g="contexto"><a class="chip" href="#ajustes">' + PIN + esc(state.perfil.barrio || 'Elegí tu barrio') + '</a><span class="chip" style="cursor:default">' + esc(DIAS[(c.fecha || hoy()).getDay()]) + ' ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
+    '<div class="chips" data-g="contexto"><button class="chip" data-act="ubic">' + PIN + esc(ub) + '</button><button class="chip" data-act="radio" aria-label="Cambiar radio de búsqueda">Hasta ' + radioKm() + ' km</button><span class="chip" style="cursor:default">' + esc(DIAS[hoy().getDay()]) + ' ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>' +
     '<div class="chips" data-g="atajos">' + ['super', 'nafta', 'farmacia', 'cercania'].map((r) => '<button class="chip" data-act="atajo" data-r="' + r + '" aria-pressed="' + (c.rubro === r) + '">' + rubroNombre(r) + '</button>').join('') + '</div>' +
-    '<form class="col" id="cform" data-g="pedido" style="gap:8px"><label class="field"><span>¿Qué necesitás?</span><input type="text" id="c-t" value="' + esc(c.texto || '') + '" placeholder="Ej.: tengo que ir al súper a comprar algunas cosas"></label>' +
+    '<form class="col" id="cform" data-g="pedido" style="gap:8px"><label class="field"><span>Escribí lo que necesitás, como se lo dirías a alguien</span><input type="text" id="c-t" value="' + esc(c.texto || '') + '" placeholder="Ej.: tengo que comprar pañales y leche, unos 40 mil" enterkeyhint="send"></label>' +
     '<div class="row"><label class="field grow"><span>Monto aproximado (opcional)</span><input type="text" inputmode="decimal" id="c-m" value="' + (c.monto ? esc(Math.round(c.monto)) : '') + '" placeholder="Ej.: 60000"></label><button class="btn" style="align-self:flex-end">Ver</button></div></form>' +
-    '<div id="res" class="col" data-g="res">' + (c.rubro ? resultado(c) : '<div class="card empty">Contame qué tenés que comprar o tocá un atajo.</div>') + '</div></div>';
+    '<div id="res" class="col" data-g="res"><div class="card empty">Contame qué tenés que comprar o tocá un atajo.</div></div></div>';
 };
-function resultado(c) {
+function entendido(c) {
+  const partes = [rubroNombre(c.rubro)];
+  if (c.comercio) partes.push(c.comercio);
+  if (c.monto) partes.push(plata(c.monto));
+  partes.push(c.semana ? 'próximos 7 días' : (iso(c.fecha || hoy()) === iso(hoy()) ? 'hoy' : DIAS[(c.fecha).getDay()].toLowerCase() + ' ' + c.fecha.getDate()));
+  if (c.medios && c.medios.length) partes.push('con ' + c.medios.map((id) => medioNombre(state.medios.find((m) => m.id === id))).join(' o '));
+  return '<div class="tiny mute">Entendí: <b style="color:var(--ink)">' + esc(partes.join(' · ')) + '</b></div>';
+}
+function lineaCerca(o, cerca) {
+  if (cerca.estado === 'buscando') return '<span class="small">Buscando sucursales cerca…</span>';
+  if (cerca.estado === 'ok' && o.suc) return '<span class="small">' + (generico(o.p.comercio) ? esc(o.suc.titulo || 'Comercio') + ' · ' : '') + 'a ' + distTxt(o.suc.d) + (o.suc.dir ? ' · ' + esc(o.suc.dir) : '') + '</span>';
+  if (cerca.estado === 'ok') return '<span class="small">No encontramos sucursales a menos de ' + radioKm() + ' km.</span>';
+  if (cerca.estado === 'sinubic') return '<span class="small">Activá tu ubicación o cargá tu barrio para ver la más cercana.</span>';
+  return '<span class="small">No pudimos buscar sucursales ahora.</span>';
+}
+function linkLugar(o, cerca, clase, texto) {
+  const url = o.suc ? comoLlegar(o.suc) : mapsUrl(cadenasDe(o.p.comercio)[0]);
+  return '<a class="' + clase + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(o.suc ? 'Cómo llegar' : texto) + '</a>';
+}
+function resultado(c, cerca) {
+  cerca = cerca || { estado: 'buscando' };
   if (!state.medios.length) return '<div class="card empty">Primero cargá tus medios en <a href="#medios">Mis medios</a>.</div>';
   const { ops, montoUsado, supuesto } = recomendar(c);
   const dia = DIAS[(c.fecha || hoy()).getDay()].toLowerCase();
-  if (!ops.length) return '<div class="card empty">El ' + esc(dia) + ' no encontramos promos de ' + esc(rubroNombre(c.rubro).toLowerCase()) + (c.comercio ? ' en ' + esc(c.comercio) : '') + ' para tus medios. Mirá la <a href="#semana" data-act="semana">Semana</a> para ver qué día te conviene.</div>';
-  const best = ops[0];
-  const porComercio = new Map();
-  for (const o of ops) if (!porComercio.has(o.p.comercio)) porComercio.set(o.p.comercio, o);
-  const otros = [...porComercio.values()].filter((o) => o !== best && o.ahorro > 0).slice(0, 4);
-  return '<div class="hero col" style="gap:10px"><div class="small" style="color:#FFE1D2">Te conviene ' + (c.rubro === 'super' || c.rubro === 'nafta' ? 'ir a' : 'comprar en') + '</div>' +
-    '<div class="row between" style="align-items:flex-start"><h2 style="font-size:26px">' + esc(best.p.comercio) + '</h2><span style="background:rgba(26,24,54,.45);border-radius:14px;padding:8px 10px;text-align:center;flex:none"><b style="font-size:22px;display:block;line-height:1">' + esc(pctTexto(best.p)) + '</b><span class="tiny">' + esc(tipoTexto(best.p)) + '</span></span></div>' +
-    '<div style="background:rgba(26,24,54,.45);border-radius:14px;padding:10px 12px;font-size:15px">Pagá con <b>' + esc(medioNombre(best.m)) + '</b> (' + esc(best.p.medio) + '). Ahorrás <b>' + plata(best.ahorro) + '</b>' + (supuesto ? ' en una compra de ' + plata(montoUsado) : '') + '.' + (best.nota ? '<br><span class="small">' + esc(best.nota) + '</span>' : '') + '<br><span class="small">' + esc(topeTexto(best.p)) + '</span></div>' +
-    '<div class="row"><a class="btn grow" href="' + esc(mapsUrl(best.p.comercio.split(/,| o /)[0])) + '" target="_blank" rel="noopener">Ver cerca en Maps</a><button class="btn ghost grow" data-act="yapague" data-id="' + esc(best.p.id) + '" data-m="' + esc(best.m.id) + '" style="border-color:rgba(255,225,210,.6)">Ya pagué</button></div></div>' +
-    (otros.length ? '<h3 style="font-size:16px;margin-top:4px">Otras opciones</h3><div class="list">' + otros.map((o) => '<div class="card row"><div class="grow"><b>' + esc(o.p.comercio) + '</b><div class="small mute">' + esc(medioNombre(o.m)) + ' · ' + esc(pctTexto(o.p)) + ' ' + esc(tipoTexto(o.p)) + '</div></div><b style="color:var(--peach)">' + plata(o.ahorro) + '</b><a class="icon-btn" href="' + esc(mapsUrl(o.p.comercio.split(/,| o /)[0])) + '" target="_blank" rel="noopener" aria-label="Ver ' + esc(o.p.comercio) + ' en Maps">↗</a></div>').join('') + '</div>' : '') +
-    '<p class="tiny mute" style="margin:0">La distancia y cómo llegar las ves en Google Maps. Confirmá la promo en tu app antes de pagar.</p>';
-}
-AFTER.consultar = () => {
-  const c = ui.consulta;
-  if (c && c.texto && !c.rubro) {
-    const r = interpretar(c.texto); Object.assign(c, { ...r, monto: c.monto || r.monto });
-    if (!c.rubro) $('#res').innerHTML = '<div class="card empty">No entendí qué querés comprar. Probá con "súper", "nafta", "farmacia" o tocá un atajo.</div>';
-    else $('#res').innerHTML = resultado(c);
-    sincConsulta();
+  if (!ops.length) return entendido(c) + '<div class="card empty">El ' + esc(dia) + ' no encontramos promos de ' + esc(rubroNombre(c.rubro).toLowerCase()) + (c.comercio ? ' en ' + esc(c.comercio) : '') + ' para ' + (c.medios && c.medios.length ? 'ese medio' : 'tus medios') + '. <button class="btn sm line" data-act="versemana" style="margin-top:10px">¿Qué día me conviene?</button></div>';
+  let lista = ops;
+  if (cerca.estado === 'ok') {
+    lista = ops.map((o) => ({ ...o, suc: sucursal(o.p.comercio, cerca.pois) }));
+    lista = lista.filter((o) => o.suc).concat(lista.filter((o) => !o.suc));
   }
-  $('#cform').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const t = $('#c-t').value.trim(), m = parseMonto($('#c-m').value);
-    const r = t ? interpretar(t) : { rubro: (ui.consulta || {}).rubro, comercio: '', monto: 0, fecha: hoy() };
-    ui.consulta = { texto: t, rubro: r.rubro, comercio: r.comercio, monto: m || r.monto, fecha: r.fecha };
-    $('#c-m').value = ui.consulta.monto ? Math.round(ui.consulta.monto) : '';
-    $('#res').innerHTML = r.rubro ? resultado(ui.consulta) : '<div class="card empty">No entendí qué querés comprar. Probá con "súper", "nafta", "farmacia" o tocá un atajo.</div>';
-    sincConsulta();
-  });
-};
+  const best = lista[0];
+  const vistos = new Set([best.p.comercio]);
+  const otros = lista.filter((o) => o !== best && o.ahorro > 0 && !vistos.has(o.p.comercio) && vistos.add(o.p.comercio)).slice(0, 4);
+  return entendido(c) +
+    '<div class="hero col" style="gap:10px"><div class="small" style="color:#FFE1D2">Te conviene ' + (c.rubro === 'super' || c.rubro === 'nafta' ? 'ir a' : 'comprar en') + '</div>' +
+    '<div class="row between" style="align-items:flex-start"><div><h2 style="font-size:26px">' + esc(best.p.comercio) + '</h2>' + lineaCerca(best, cerca) + '</div><span style="background:rgba(26,24,54,.45);border-radius:14px;padding:8px 10px;text-align:center;flex:none"><b style="font-size:22px;display:block;line-height:1">' + esc(pctTexto(best.p)) + '</b><span class="tiny">' + esc(tipoTexto(best.p)) + '</span></span></div>' +
+    '<div style="background:rgba(26,24,54,.45);border-radius:14px;padding:10px 12px;font-size:15px">Pagá con <b>' + esc(medioNombre(best.m)) + '</b> (' + esc(best.p.medio) + '). Ahorrás <b>' + plata(best.ahorro) + '</b>' + (supuesto ? ' en una compra de ' + plata(montoUsado) : '') + '.' + (best.nota ? '<br><span class="small">' + esc(best.nota) + '</span>' : '') + '<br><span class="small">' + esc(topeTexto(best.p)) + '</span></div>' +
+    '<div class="row">' + linkLugar(best, cerca, 'btn grow', 'Ver cerca en Maps') + '<button class="btn ghost grow" data-act="yapague" data-id="' + esc(best.p.id) + '" data-m="' + esc(best.m.id) + '" data-a="' + Math.round(best.ahorro) + '" style="border-color:rgba(255,225,210,.6)">Ya pagué</button></div></div>' +
+    (otros.length ? '<h3 style="font-size:16px;margin-top:4px">Otras opciones</h3><div class="list">' + otros.map((o) => '<div class="card row"><div class="grow"><b>' + esc(o.p.comercio) + '</b><div class="small mute">' + esc(medioNombre(o.m)) + ' · ' + esc(pctTexto(o.p)) + ' ' + esc(tipoTexto(o.p)) + '</div>' + (cerca.estado === 'ok' ? '<div class="tiny mute">' + (o.suc ? 'a ' + distTxt(o.suc.d) : 'sin sucursal a menos de ' + radioKm() + ' km') + '</div>' : '') + '</div><b style="color:var(--peach)">' + plata(o.ahorro) + '</b>' + linkLugar(o, cerca, 'btn sm ghost', 'Maps') + '</div>').join('') + '</div>' : '') +
+    '<p class="tiny mute" style="margin:0">Sucursales: datos de OpenStreetMap. Confirmá la promo en la app de tu banco antes de pagar.</p>';
+}
+function resultadoSemana(c) {
+  if (!state.medios.length) return '<div class="card empty">Primero cargá tus medios en <a href="#medios">Mis medios</a>.</div>';
+  const filas = Array.from({ length: 7 }, (_, i) => addDays(hoy(), i)).map((d) => { const r = recomendar({ ...c, fecha: d }); return { d, o: r.ops[0], monto: r.montoUsado, sup: r.supuesto }; });
+  const con = filas.filter((f) => f.o && f.o.ahorro > 0);
+  if (!con.length) return entendido(c) + '<div class="card empty">En los próximos 7 días no encontramos promos de ' + esc(rubroNombre(c.rubro).toLowerCase()) + ' para tus medios.</div>';
+  const mejor = con.slice().sort((a, b) => b.o.ahorro - a.o.ahorro)[0];
+  const nombreDia = (d) => (iso(d) === iso(hoy()) ? 'Hoy' : DIAS[d.getDay()]) + ' ' + d.getDate();
+  return entendido(c) +
+    '<div class="hero col" style="gap:10px"><div class="small" style="color:#FFE1D2">El mejor día es</div><h2 style="font-size:26px">' + esc(nombreDia(mejor.d)) + '</h2>' +
+    '<div style="background:rgba(26,24,54,.45);border-radius:14px;padding:10px 12px;font-size:15px">' + esc(mejor.o.p.comercio) + ' con <b>' + esc(medioNombre(mejor.o.m)) + '</b>: ' + esc(pctTexto(mejor.o.p) + ' ' + tipoTexto(mejor.o.p)) + '. Ahorrás <b>' + plata(mejor.o.ahorro) + '</b>' + (mejor.sup ? ' en una compra de ' + plata(mejor.monto) : '') + '.</div>' +
+    '<button class="btn" data-act="verdia" data-f="' + iso(mejor.d) + '">Ver ese día y la sucursal</button></div>' +
+    '<div class="list">' + filas.map((f) => '<button class="card row" data-act="verdia" data-f="' + iso(f.d) + '" style="border:0;color:var(--ink);text-align:left;cursor:pointer"><b style="width:92px;flex:none">' + esc(nombreDia(f.d)) + '</b><span class="grow small">' + (f.o && f.o.ahorro > 0 ? esc(f.o.p.comercio + ' · ' + medioNombre(f.o.m)) : '<span class="mute">Sin promos</span>') + '</span><b style="color:var(--peach)">' + (f.o && f.o.ahorro > 0 ? plata(f.o.ahorro) : '') + '</b></button>').join('') + '</div>';
+}
+async function consultar(c) {
+  ui.consulta = c;
+  const box = $('#res'); if (!box) return;
+  sincConsulta();
+  if (!c.rubro) { box.innerHTML = NO_ENTENDI; return; }
+  if (c.semana) { box.innerHTML = resultadoSemana(c); return; }
+  box.innerHTML = resultado(c, { estado: 'buscando' });
+  if (!state.medios.length || !recomendar(c).ops.length) return;
+  const tok = (ui.tok = (ui.tok || 0) + 1);
+  let cerca;
+  try {
+    const l = await ubicacion(false);
+    cerca = l ? { estado: 'ok', pois: await lugaresCerca(c.rubro, l, radioKm()) } : { estado: 'sinubic' };
+  } catch (e) { cerca = { estado: 'error' }; }
+  if (tok !== ui.tok || !$('#res') || ui.consulta !== c) return;
+  $('#res').innerHTML = resultado(c, cerca);
+}
 function sincConsulta() {
   const c = ui.consulta || {};
   $$('[data-act=atajo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === c.rubro)));
   if ($('#c-m') && c.monto) $('#c-m').value = Math.round(c.monto);
 }
+AFTER.consultar = () => {
+  const c = ui.consulta;
+  if (c) {
+    if (c.texto && !c.rubro && !c.listo) { const r = interpretar(c.texto); consultar({ ...r, texto: c.texto, monto: c.monto || r.monto, listo: true }); }
+    else if (c.rubro) consultar(c);
+  }
+  $('#cform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = $('#c-t').value.trim(), m = parseMonto($('#c-m').value);
+    const prev = ui.consulta || {};
+    const r = t ? interpretar(t) : { rubro: prev.rubro, comercio: '', monto: 0, fecha: hoy(), semana: false, medios: [] };
+    if (t && !r.rubro && prev.rubro && prev.texto !== t) r.rubro = null;
+    consultar({ ...r, texto: t, monto: m && m !== Math.round(prev.monto || 0) ? m : (r.monto || m), listo: true });
+  });
+};
 
 /* ---------- Registrar pago ---------- */
+const DRAFT = KEY + '.borrador';
+function guardarBorrador() { try { const { foto, ...p } = ui.pago || {}; sessionStorage.setItem(DRAFT, JSON.stringify(p)); } catch (e) {} }
+function nuevoPago() { return { modo: 'importe', monto: '', comercio: '', rubro: '', medioId: state.medios[0]?.id || '', fecha: iso(hoy()), promoId: undefined, ahorro: 0, auto: false, enCaja: null, descManual: '', descModo: '$', guardaFoto: true }; }
 VIEWS.pagar = () => {
-  const p = ui.pago || (ui.pago = { modo: 'importe', monto: '', comercio: '', rubro: '', medioId: state.medios[0]?.id || '', fecha: iso(hoy()), promoId: '', ahorro: 0, auto: false });
+  if (!ui.pago) { try { const d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (d) ui.pago = { ...nuevoPago(), ...d, recuperado: !!d.esperandoFoto }; } catch (e) {} }
+  const p = ui.pago || (ui.pago = nuevoPago());
   const rubros = [...RUBROS, ...state.rubrosCustom];
   return '<div class="col" style="gap:14px">' +
     '<div class="row">' + BACK('ahorro') + '<h1 class="grow" style="font-size:22px;font-weight:600">Registrar pago</h1>' + HELP + '</div>' +
     '<div class="seg" data-g="modo"><button data-act="pmodo" data-v="importe" aria-pressed="' + (p.modo === 'importe') + '">Escribir importe</button><button data-act="pmodo" data-v="ticket" aria-pressed="' + (p.modo === 'ticket') + '">Foto del ticket</button></div>' +
-    (p.modo === 'ticket' ? '<label class="card row" data-g="ticket" style="border:1.5px dashed #5A4F8A;background:transparent;cursor:pointer"><span class="icon-btn" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFBB94" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="grow"><b>Sacá o elegí la foto del ticket</b><br><span class="tiny mute">Se lee en tu celular. Tomamos comercio, fecha y total. Nunca números de tarjeta.</span></span><input type="file" accept="image/*" capture="environment" id="p-foto" class="sr"></label><div id="ocr" class="small mute"></div>' : '') +
-    '<label class="field" data-g="monto"><span>¿Cuánto pagaste?</span><input type="text" inputmode="decimal" id="p-monto" value="' + esc(p.monto) + '" placeholder="$ 0" style="font-size:28px;font-weight:700;min-height:56px"></label>' +
+    (p.modo === 'ticket' ? '<div class="card col" data-g="ticket" style="gap:10px;border:1.5px dashed #5A4F8A;background:transparent">' +
+      '<div class="small mute">Se lee en tu celular: tomamos comercio, fecha y total. Nunca números de tarjeta.</div>' +
+      (p.recuperado ? '<div class="small" style="color:var(--peach)">Parece que la App se reinició al abrir la cámara. Probá con «Elegir de la galería» después de sacar la foto con la cámara del celular.</div>' : '') +
+      '<div class="row"><label class="btn grow" style="cursor:pointer" data-act="fotoclick">Sacar foto<input type="file" accept="image/*" capture="environment" class="sr" data-foto></label><label class="btn ghost grow" style="cursor:pointer" data-act="fotoclick">Elegir de la galería<input type="file" accept="image/*" class="sr" data-foto></label></div>' +
+      '<img id="p-thumb" alt="Foto del ticket" style="display:none;max-height:180px;width:100%;border-radius:12px;object-fit:contain;background:#000">' +
+      '<div id="ocr" class="small mute" aria-live="polite"></div>' +
+      '<label class="row between small"><span>Guardar la foto en este celular</span><input type="checkbox" id="p-guardafoto"' + (p.guardaFoto ? ' checked' : '') + ' style="width:22px;height:22px"></label></div>' : '') +
+    '<label class="field" data-g="monto"><span>¿Cuánto pagaste? (el total del ticket)</span><input type="text" inputmode="decimal" id="p-monto" value="' + esc(p.monto) + '" placeholder="$ 0" style="font-size:28px;font-weight:700;min-height:56px"></label>' +
     '<div class="card col" data-g="datos" style="gap:10px"><label class="field"><span>Comercio</span><input type="text" id="p-com" list="p-coms" value="' + esc(p.comercio) + '" placeholder="Ej.: Coto"><datalist id="p-coms">' + CADENAS.map((c) => '<option value="' + esc(c) + '">').join('') + '</datalist></label>' +
     '<label class="field"><span>Medio de pago</span><select id="p-medio">' + (state.medios.length ? state.medios.map((m) => '<option value="' + esc(m.id) + '"' + (m.id === p.medioId ? ' selected' : '') + '>' + esc(medioNombre(m)) + '</option>').join('') : '<option value="">Cargá tus medios primero</option>') + '</select></label>' +
     '<label class="field"><span>Fecha</span><input type="date" id="p-fecha" value="' + esc(p.fecha) + '"></label></div>' +
-    '<div class="col" data-g="rubro" style="gap:8px"><div class="row between"><b class="small">Rubro</b><span class="tiny" style="color:var(--peach)">' + (p.auto ? '✦ Detectado automáticamente · tocá para cambiar' : 'Elegí el rubro') + '</span></div>' +
+    '<div class="col" data-g="rubro" style="gap:8px"><div class="row between"><b class="small">Rubro</b><span class="tiny" id="p-rubtxt" style="color:var(--peach)">' + (p.auto ? '✦ Detectado automáticamente · tocá para cambiar' : 'Elegí el rubro') + '</span></div>' +
     '<div class="chips">' + rubros.map((r) => '<button class="chip" data-act="prubro" data-v="' + esc(r.id) + '" aria-pressed="' + (p.rubro === r.id) + '">' + esc(r.n) + '</button>').join('') + '<button class="chip add" data-act="nuevorubro">+ Crear rubro</button></div></div>' +
-    '<div id="p-ahorro" data-g="ahorro"></div>' +
+    '<div class="card col" data-g="descuento" style="gap:10px"><b class="small">Descuento</b><div id="p-promos"></div>' +
+    '<div class="col" style="gap:6px"><span class="tiny mute">¿El descuento ya está en el total que pagaste?</span><div class="seg"><button data-act="encaja" data-v="1" aria-pressed="' + (p.enCaja !== false) + '">Sí, en la caja</button><button data-act="encaja" data-v="0" aria-pressed="' + (p.enCaja === false) + '">No, me lo devuelven</button></div></div>' +
+    '<div class="row" style="align-items:flex-end"><label class="field grow"><span>¿Otro descuento? Cargalo a mano</span><input type="text" inputmode="decimal" id="p-desc" value="' + esc(p.descManual) + '" placeholder="Ej.: 5000 o 20"></label><div class="seg" style="width:96px"><button data-act="descmodo" data-v="$" aria-pressed="' + (p.descModo === '$') + '">$</button><button data-act="descmodo" data-v="%" aria-pressed="' + (p.descModo === '%') + '">%</button></div></div></div>' +
+    '<div id="p-res" data-g="ahorro"></div>' +
     '<button class="btn block" data-act="guardarpago" data-g="guardar">Guardar en Mi ahorro</button></div>';
 };
-function pagoAhorroBox() {
-  const p = ui.pago; const box = $('#p-ahorro'); if (!box) return;
-  const m = state.medios.find((x) => x.id === p.medioId); const d = fromIso(p.fecha); const monto = parseMonto(p.monto);
-  const cands = promosData.promos.filter((x) => (!p.rubro || x.rubro === p.rubro) && x.dias.includes(d.getDay()) && vigente(x, d) && m && medioCoincide(x, m) && (!p.comercio || norm(x.comercio).includes(norm(p.comercio)) || /adherid|cercan|feria/.test(norm(x.comercio))));
-  if (!p.promoId || !cands.some((c) => c.id === p.promoId)) p.promoId = cands[0]?.id || '';
-  const promo = cands.find((c) => c.id === p.promoId);
-  p.ahorro = promo ? calcular(promo, monto, d).ahorro : 0;
-  box.innerHTML = '<div class="hero col" style="gap:8px"><div class="small" style="color:#FFE1D2">Te ahorraste</div><div class="big">' + plata(p.ahorro) + '</div>' +
-    (cands.length ? '<label class="field"><span style="color:#FFE1D2">Promo aplicada</span><select id="p-promo">' + cands.map((c) => '<option value="' + esc(c.id) + '"' + (c.id === p.promoId ? ' selected' : '') + '>' + esc(pctTexto(c) + ' ' + tipoTexto(c) + ' · ' + c.comercio) + '</option>').join('') + '<option value=""' + (!p.promoId ? ' selected' : '') + '>Sin promo</option></select></label>' : '<div class="small">No encontramos una promo para este pago. Si tuviste descuento, igual se suma el gasto.</div>') +
-    (monto ? '<div class="small">Gasto real: ' + plata(monto - (promo && promo.tipo !== 'cuotas' ? p.ahorro : 0)) + (promo && promo.tipo === 'reintegro' ? ' · el reintegro llega a tu cuenta más adelante' : '') + '</div>' : '') + '</div>';
-  $('#p-promo')?.addEventListener('change', (e) => { p.promoId = e.target.value; pagoAhorroBox(); });
+function candidatosPago(p) {
+  const m = state.medios.find((x) => x.id === p.medioId); const d = fromIso(p.fecha);
+  return promosData.promos.filter((x) => (!p.rubro || x.rubro === p.rubro) && x.dias.includes(d.getDay()) && vigente(x, d) && m && medioCoincide(x, m) && (!p.comercio || generico(x.comercio) || cadenasDe(x.comercio).some((k) => norm(k).includes(norm(p.comercio)) || norm(p.comercio).includes(norm(k)))));
+}
+/* Ahorro de un pago. monto = lo que pagaste. Si el descuento fue en la caja, el precio lleno era mayor. */
+function calcAhorroPago(p, promo, monto, d) {
+  const man = parseMonto(p.descManual);
+  if (man > 0) {
+    if (p.descModo === '%') { const pct = Math.min(man, 95); return { ahorro: p.enCaja !== false ? monto * pct / (100 - pct) : monto * pct / 100, nota: 'Descuento del ' + pct + '% cargado a mano' }; }
+    return { ahorro: man, nota: 'Descuento cargado a mano' };
+  }
+  if (!promo || !monto) return { ahorro: 0, nota: '' };
+  if (promo.tipo === 'cuotas') return calcular(promo, monto, d);
+  const base = p.enCaja !== false ? monto / (1 - promo.pct / 100) : monto;
+  return calcular(promo, base, d);
+}
+function pagoPromos() {
+  const p = ui.pago, box = $('#p-promos'); if (!box) return;
+  const cands = candidatosPago(p);
+  if (p.promoId === undefined || (p.promoId && !cands.some((c) => c.id === p.promoId))) {
+    p.promoId = cands[0]?.id || '';
+    if (p.enCaja == null && cands[0]) p.enCaja = cands[0].tipo === 'descuento';
+  }
+  box.innerHTML = cands.length
+    ? '<label class="field"><span>Promo aplicada</span><select id="p-promo">' + cands.map((c) => '<option value="' + esc(c.id) + '"' + (c.id === p.promoId ? ' selected' : '') + '>' + esc(pctTexto(c) + ' ' + tipoTexto(c) + ' · ' + c.comercio + ' · ' + c.entidad) + '</option>').join('') + '<option value=""' + (!p.promoId ? ' selected' : '') + '>Sin promo</option></select></label>'
+    : '<span class="small mute">No encontramos una promo para ese día, medio y rubro. Si tuviste descuento, cargalo a mano abajo.</span>';
+  $('#p-promo')?.addEventListener('change', (e) => { p.promoId = e.target.value; const pr = cands.find((c) => c.id === p.promoId); if (pr) { p.enCaja = pr.tipo === 'descuento'; $$('[data-act=encaja]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === (p.enCaja !== false)))); } pagoRes(); });
+  pagoRes();
+}
+function pagoRes() {
+  const p = ui.pago, box = $('#p-res'); if (!box) return;
+  const monto = parseMonto(p.monto), d = fromIso(p.fecha);
+  const promo = promosData.promos.find((x) => x.id === p.promoId);
+  const r = calcAhorroPago(p, promo, monto, d);
+  p.ahorro = r.ahorro;
+  const real = p.enCaja !== false ? monto : monto - r.ahorro;
+  box.innerHTML = '<div class="hero col" style="gap:6px"><div class="small" style="color:#FFE1D2">Te ahorraste</div><div class="big">' + plata(r.ahorro) + '</div>' +
+    (r.nota ? '<div class="small">' + esc(r.nota) + '</div>' : '') +
+    (monto ? '<div class="small">' + (p.enCaja !== false ? 'Sin descuento hubieras pagado ' + plata(monto + r.ahorro) + '.' : 'Pagaste ' + plata(monto) + ' y te devuelven ' + plata(r.ahorro) + ': tu gasto real es ' + plata(real) + '.') + '</div>' : '<div class="small">Escribí el total para calcular.</div>') + '</div>';
+  guardarBorrador();
 }
 function detectarRubro(com) {
   const c = norm(com); if (!c) return '';
   if (state.aprendizaje[c]) return state.aprendizaje[c];
-  for (const [id, w] of Object.entries(RUBRO_PALABRAS)) if (w.some((x) => c.includes(norm(x)))) return id;
-  return '';
+  const r = interpretar(com); return r.rubro || '';
 }
 AFTER.pagar = () => {
   const p = ui.pago;
   const sync = () => { p.monto = $('#p-monto').value; p.comercio = $('#p-com').value; p.medioId = $('#p-medio').value; p.fecha = $('#p-fecha').value || iso(hoy()); };
-  $('#p-monto').addEventListener('input', () => { sync(); pagoAhorroBox(); });
-  $('#p-com').addEventListener('change', () => {
-    sync(); const r = detectarRubro(p.comercio);
-    if (r) { p.rubro = r; p.auto = true; $$('[data-act=prubro]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === r))); $('[data-g=rubro] .tiny').textContent = '✦ Detectado automáticamente · tocá para cambiar'; }
-    pagoAhorroBox();
-  });
-  $('#p-medio').addEventListener('change', () => { sync(); pagoAhorroBox(); });
-  $('#p-fecha').addEventListener('change', () => { sync(); pagoAhorroBox(); });
-  $('#p-foto')?.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) leerTicket(f); });
-  pagoAhorroBox();
+  $('#p-monto').addEventListener('input', () => { sync(); pagoRes(); });
+  $('#p-desc').addEventListener('input', (e) => { p.descManual = e.target.value; pagoRes(); });
+  $('#p-com').addEventListener('change', () => { sync(); autoRubro(); pagoPromos(); });
+  $('#p-medio').addEventListener('change', () => { sync(); p.promoId = undefined; pagoPromos(); });
+  $('#p-fecha').addEventListener('change', () => { sync(); p.promoId = undefined; pagoPromos(); });
+  $('#p-guardafoto')?.addEventListener('change', (e) => { p.guardaFoto = e.target.checked; guardarBorrador(); });
+  $$('[data-foto]').forEach((inp) => inp.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; p.esperandoFoto = false; p.recuperado = false; guardarBorrador(); if (f) leerTicket(f); e.target.value = ''; }));
+  if (p.foto) { const t = $('#p-thumb'); if (t) { t.src = p.foto; t.style.display = 'block'; } }
+  pagoPromos();
 };
+function autoRubro() {
+  const p = ui.pago; const r = detectarRubro(p.comercio);
+  if (r) { p.rubro = r; p.auto = true; $$('[data-act=prubro]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === r))); const t = $('#p-rubtxt'); if (t) t.textContent = '✦ Detectado automáticamente · tocá para cambiar'; }
+}
 function cargarScript(src) {
-  return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar')); document.head.appendChild(s); });
+  return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar ' + src)); document.head.appendChild(s); });
+}
+function cargarImagen(file) {
+  return new Promise((ok, mal) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => { ok(i); setTimeout(() => URL.revokeObjectURL(u), 1000); }; i.onerror = () => { URL.revokeObjectURL(u); mal(new Error('imagen')); }; i.src = u; });
+}
+function achicar(img, max, calidad, gris) {
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+  if (gris) { const d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) { let v = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; v = Math.max(0, Math.min(255, (v - 128) * 1.35 + 128)); a[i] = a[i + 1] = a[i + 2] = v; } x.putImageData(d, 0, 0); }
+  return calidad ? c.toDataURL('image/jpeg', calidad) : c;
+}
+let ocrWorker = null, ocrLog = null;
+async function trabajadorOCR() {
+  if (!window.Tesseract) await cargarScript('ocr/tesseract.min.js');
+  if (!ocrWorker) {
+    const base = new URL('ocr/', location.href).href;
+    ocrWorker = await window.Tesseract.createWorker('spa', 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base + 'lang', gzip: true, logger: (m) => ocrLog && ocrLog(m) });
+  }
+  return ocrWorker;
 }
 async function leerTicket(file) {
   const out = $('#ocr'); if (!out) return;
-  out.innerHTML = '<div class="prog"><i id="ocr-p"></i></div><div style="margin-top:6px">Leyendo el ticket… (la primera vez tarda un poco más)</div>';
+  out.innerHTML = '<b style="color:var(--ink)">Foto recibida.</b> Leyendo el ticket…<div class="prog" style="margin-top:6px"><i id="ocr-p"></i></div>';
+  let img;
+  try { img = await cargarImagen(file); } catch (e) { out.textContent = 'No pudimos abrir esa imagen. Probá con otra foto o cargá el total a mano.'; return; }
+  ui.pago.foto = achicar(img, 1000, 0.6, false);
+  const th = $('#p-thumb'); if (th) { th.src = ui.pago.foto; th.style.display = 'block'; }
+  ocrLog = (m) => { const b = $('#ocr-p'); if (b && m.status === 'recognizing text') b.style.width = Math.round((m.progress || 0) * 100) + '%'; };
   try {
-    if (!window.Tesseract) await cargarScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-    const { data } = await window.Tesseract.recognize(file, 'spa', { logger: (m) => { const b = $('#ocr-p'); if (b && m.progress) b.style.width = Math.round(m.progress * 100) + '%'; } });
+    const w = await trabajadorOCR();
+    const { data } = await w.recognize(achicar(img, 1800, 0, true));
     const r = analizarTicket(data.text || '');
     const p = ui.pago;
     if (r.total) { p.monto = String(Math.round(r.total)); $('#p-monto').value = p.monto; }
-    if (r.comercio) { p.comercio = r.comercio; $('#p-com').value = r.comercio; $('#p-com').dispatchEvent(new Event('change')); }
+    if (r.comercio) { p.comercio = r.comercio; $('#p-com').value = r.comercio; autoRubro(); }
     if (r.fecha) { p.fecha = r.fecha; $('#p-fecha').value = r.fecha; }
-    out.textContent = r.total ? 'Listo. Revisá que los datos estén bien y corregí lo que haga falta.' : 'No pudimos leer el total. Escribilo a mano, por favor.';
-    pagoAhorroBox();
+    p.promoId = undefined; pagoPromos();
+    out.textContent = r.total ? 'Listo: total ' + plata(r.total) + (r.comercio ? ' en ' + r.comercio : '') + '. Revisá que esté bien y corregí lo que haga falta.' : 'No pudimos leer el total. Escribilo a mano, por favor.';
   } catch (e) {
-    out.textContent = 'No se pudo leer el ticket (¿sin conexión?). Cargá el importe a mano.';
-  }
+    out.textContent = 'No se pudo leer el ticket en este celular. Cargá el total a mano; la foto igual se puede guardar.';
+  } finally { ocrLog = null; }
 }
 function analizarTicket(txt) {
   const lineas = txt.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   const num = (s) => { const m = s.match(/(\d{1,3}(?:[.\s]\d{3})*(?:,\d{2})|\d+,\d{2}|\d{1,3}(?:\.\d{3})+|\d{3,})/g); return m ? m.map(parseMonto) : []; };
   let total = 0;
-  for (const l of lineas) { const n = norm(l); if (/total/.test(n) && !/subtotal|sub total/.test(n)) { const v = num(l); if (v.length) total = Math.max(total, v[v.length - 1]); } }
+  for (const l of lineas) { const n = norm(l); if (/total|a pagar|importe/.test(n) && !/subtotal|sub total|iva|descuento|ahorro/.test(n)) { const v = num(l); if (v.length) total = Math.max(total, v[v.length - 1]); } }
   if (!total) { const todos = lineas.flatMap(num).filter((v) => v < 10000000); total = todos.length ? Math.max(...todos) : 0; }
   let comercio = '';
   const t = norm(txt);
-  for (const k of CADENAS) if (t.includes(norm(k))) { comercio = k.replace(/^Dia$/, 'Día'); break; }
+  for (const k of CADENAS) { if (/^d[ií]a$/i.test(k)) continue; if (t.includes(norm(k))) { comercio = k.replace(/Changomas|Chango Más/, 'ChangoMás'); break; } }
+  if (!comercio && /\b(supermercado|super|dia %|dia argentina)\s*dia\b|\bdia argentina\b/.test(t)) comercio = 'Día';
   let fecha = '';
   const f = txt.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
-  if (f) { let y = +f[3]; if (y < 100) y += 2000; const d = new Date(y, +f[2] - 1, +f[1]); if (!isNaN(d) && d <= addDays(hoy(), 1)) fecha = iso(d); }
+  if (f) { let y = +f[3]; if (y < 100) y += 2000; const d = new Date(y, +f[2] - 1, +f[1]); if (!isNaN(d) && d <= addDays(hoy(), 1) && d >= addDays(hoy(), -400)) fecha = iso(d); }
   return { total, comercio, fecha };
 }
+/* Fotos de tickets: solo en este celular (IndexedDB). */
+const fotos = {
+  db: null,
+  abrir() { return this.db || (this.db = new Promise((ok, mal) => { const r = indexedDB.open('conviene', 1); r.onupgradeneeded = () => r.result.createObjectStore('tickets'); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); })); },
+  async op(modo, fn) { const db = await this.abrir(); return new Promise((ok, mal) => { const tx = db.transaction('tickets', modo); const r = fn(tx.objectStore('tickets')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => mal(tx.error); }); },
+  guardar(id, v) { return this.op('readwrite', (s) => s.put(v, id)); },
+  leer(id) { return this.op('readonly', (s) => s.get(id)); },
+  borrar(id) { return this.op('readwrite', (s) => s.delete(id)); }
+};
 
 /* ---------- Mi ahorro ---------- */
+const enCaja = (p) => p.enCaja != null ? p.enCaja !== false : !p.reintegro;
+const gastoReal = (p) => (+p.monto || 0) - (enCaja(p) ? 0 : (+p.ahorro || 0));
 function rango() {
   const h = hoy();
   if (ui.filtro === 'mes') return [new Date(h.getFullYear(), h.getMonth(), 1), h];
@@ -462,15 +691,15 @@ function pagosEn(a, b) { const A = iso(a), B = iso(b); return state.pagos.filter
 VIEWS.ahorro = () => {
   const [a, b] = rango();
   const ps = pagosEn(a, b);
-  const gasto = ps.reduce((s, p) => s + (Number(p.monto) || 0), 0), aho = ps.reduce((s, p) => s + (Number(p.ahorro) || 0), 0);
+  const gasto = ps.reduce((s, p) => s + gastoReal(p), 0), aho = ps.reduce((s, p) => s + (Number(p.ahorro) || 0), 0);
   const dur = Math.round((b - a) / 864e5) + 1;
   const prev = ui.filtro === 'todo' ? [] : pagosEn(addDays(a, -dur), addDays(a, -1));
   const ahoPrev = prev.reduce((s, p) => s + (Number(p.ahorro) || 0), 0);
   const porR = new Map();
-  for (const p of ps) { const x = porR.get(p.rubro) || { g: 0, a: 0 }; x.g += +p.monto || 0; x.a += +p.ahorro || 0; porR.set(p.rubro, x); }
+  for (const p of ps) { const x = porR.get(p.rubro) || { g: 0, a: 0 }; x.g += gastoReal(p); x.a += +p.ahorro || 0; porR.set(p.rubro, x); }
   const filas = [...porR.entries()].sort((x, y) => y[1].g - x[1].g);
   const colores = ['#FFBB94', '#F39590', '#DC586D', '#A33757', '#852E4E', '#E0B4B2'];
-  const pend = state.pagos.filter((p) => p.reintegro && !p.cobrado && p.ahorro > 0);
+  const pend = state.pagos.filter((p) => !enCaja(p) && !p.cobrado && p.ahorro > 0);
   const etiqueta = { mes: 'Este mes', pasado: 'Mes pasado', '3m': '3 meses', todo: 'Todo', rango: 'Fechas' };
   return '<div class="col" style="gap:14px">' +
     '<div class="row"><h1 class="grow" style="font-size:24px;font-weight:600">Mi ahorro</h1>' + HELP + '</div>' +
@@ -479,11 +708,11 @@ VIEWS.ahorro = () => {
     '<span class="tiny mute">Del ' + esc(a.toLocaleDateString('es-AR')) + ' al ' + esc(b.toLocaleDateString('es-AR')) + '</span></div>' +
     '<div class="hero col" data-g="resumen" style="gap:12px;background:linear-gradient(150deg,#42164B 0%,#852E4E 50%,#DC586D 85%,#F39A6E 100%)"><div><div class="small" style="color:#FFE1D2">Ahorraste</div><div class="big">' + plata(aho) + '</div>' +
     (ui.filtro !== 'todo' && (ahoPrev || aho) ? '<div class="small" style="color:#FFE1D2">' + (aho >= ahoPrev ? plata(aho - ahoPrev) + ' más' : plata(ahoPrev - aho) + ' menos') + ' que el período anterior</div>' : '') + '</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div style="background:rgba(26,24,54,.4);border-radius:14px;padding:10px 12px"><div class="tiny" style="color:#FFE1D2">Gastaste</div><b style="font-size:18px">' + plata(gasto) + '</b></div><div style="background:rgba(26,24,54,.4);border-radius:14px;padding:10px 12px"><div class="tiny" style="color:#FFE1D2">Ahorro sobre gasto</div><b style="font-size:18px">' + (gasto ? (aho / gasto * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) : '0') + '%</b></div></div></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div style="background:rgba(26,24,54,.4);border-radius:14px;padding:10px 12px"><div class="tiny" style="color:#FFE1D2">Gastaste</div><b style="font-size:18px">' + plata(gasto) + '</b></div><div style="background:rgba(26,24,54,.4);border-radius:14px;padding:10px 12px"><div class="tiny" style="color:#FFE1D2">Ahorro sobre el precio lleno</div><b style="font-size:18px">' + (gasto + aho ? (aho / (gasto + aho) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) : '0') + '%</b></div></div></div>' +
     '<a class="btn block" href="#pagar" data-act="nuevopago">+ Registrar un pago</a>' +
     '<div class="col" data-g="rubros" style="gap:12px"><h2 style="font-size:17px">Por rubro</h2>' + (filas.length ? filas.map(([r, x], i) => '<div class="col" style="gap:6px"><div class="row between small"><b>' + esc(rubroNombre(r)) + '</b><span>' + plata(x.g) + ' <span style="color:var(--peach)">· ahorro ' + plata(x.a) + '</span></span></div><div class="bar"><i style="width:' + (gasto ? (x.g / gasto * 100).toFixed(1) : 0) + '%;background:' + colores[i % colores.length] + '"></i></div></div>').join('') : '<div class="card empty">Todavía no registraste pagos en este período.</div>') + '</div>' +
     '<div class="col" data-g="reintegros" style="gap:8px"><h2 style="font-size:17px">Reintegros por cobrar</h2>' + (pend.length ? pend.map((p) => '<div class="card row"><div class="grow"><b>' + plata(p.ahorro) + '</b><div class="small mute">' + esc(p.comercio || rubroNombre(p.rubro)) + ' · ' + esc(fechaCorta(p.fecha)) + '</div></div><button class="btn sm ghost" data-act="cobrado" data-id="' + esc(p.id) + '">Me llegó</button></div>').join('') : '<div class="small mute">No tenés reintegros pendientes.</div>') + '</div>' +
-    (ps.length ? '<details><summary>Ver pagos (' + ps.length + ')</summary><div class="list" style="margin-top:10px">' + ps.slice().sort((x, y) => y.fecha.localeCompare(x.fecha)).map((p) => '<div class="card row"><div class="grow"><b>' + esc(p.comercio || rubroNombre(p.rubro)) + '</b><div class="tiny mute">' + esc(fechaCorta(p.fecha)) + ' · ' + esc(rubroNombre(p.rubro)) + ' · ' + esc(medioNombre(state.medios.find((m) => m.id === p.medioId)) || '—') + '</div></div><div style="text-align:right"><b>' + plata(p.monto) + '</b><div class="tiny" style="color:var(--peach)">-' + plata(p.ahorro) + '</div></div><button class="icon-btn" data-act="borrarpago" data-id="' + esc(p.id) + '" aria-label="Borrar pago">×</button></div>').join('') + '</div></details>' : '') +
+    (ps.length ? '<details><summary>Ver pagos (' + ps.length + ')</summary><div class="list" style="margin-top:10px">' + ps.slice().sort((x, y) => y.fecha.localeCompare(x.fecha)).map((p) => '<div class="card row"><div class="grow"><b>' + esc(p.comercio || rubroNombre(p.rubro)) + '</b><div class="tiny mute">' + esc(fechaCorta(p.fecha)) + ' · ' + esc(rubroNombre(p.rubro)) + ' · ' + esc(medioNombre(state.medios.find((m) => m.id === p.medioId)) || '—') + '</div></div><div style="text-align:right"><b>' + plata(p.monto) + '</b><div class="tiny" style="color:var(--peach)">-' + plata(p.ahorro) + '</div></div>' + (p.foto ? '<button class="icon-btn" data-act="verticket" data-id="' + esc(p.id) + '" aria-label="Ver foto del ticket"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>' : '') + '<button class="icon-btn" data-act="borrarpago" data-id="' + esc(p.id) + '" aria-label="Borrar pago">×</button></div>').join('') + '</div></details>' : '') +
     '<button class="btn line block" data-act="excel" data-g="excel">Exportar a Excel</button></div>';
 };
 AFTER.ahorro = () => {
@@ -496,13 +725,13 @@ async function exportarExcel() {
     if (!window.XLSX) await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
     const [a, b] = rango(); const ps = pagosEn(a, b);
     const porR = new Map();
-    for (const p of ps) { const x = porR.get(p.rubro) || { g: 0, a: 0 }; x.g += +p.monto || 0; x.a += +p.ahorro || 0; porR.set(p.rubro, x); }
-    const res = [['Rubro', 'Gastado', 'Ahorrado', '% ahorro']].concat([...porR.entries()].map(([r, x]) => [rubroNombre(r), Math.round(x.g), Math.round(x.a), x.g ? +(x.a / x.g * 100).toFixed(1) : 0]));
-    const tg = ps.reduce((s, p) => s + (+p.monto || 0), 0), ta = ps.reduce((s, p) => s + (+p.ahorro || 0), 0);
-    res.push(['Total', Math.round(tg), Math.round(ta), tg ? +(ta / tg * 100).toFixed(1) : 0]);
-    const det = [['Fecha', 'Comercio', 'Rubro', 'Medio', 'Importe', 'Ahorro', 'Promo', 'Reintegro']].concat(ps.map((p) => {
+    for (const p of ps) { const x = porR.get(p.rubro) || { g: 0, a: 0 }; x.g += gastoReal(p); x.a += +p.ahorro || 0; porR.set(p.rubro, x); }
+    const res = [['Rubro', 'Gasto real', 'Ahorrado', '% ahorro sobre precio lleno']].concat([...porR.entries()].map(([r, x]) => [rubroNombre(r), Math.round(x.g), Math.round(x.a), x.g + x.a ? +(x.a / (x.g + x.a) * 100).toFixed(1) : 0]));
+    const tg = ps.reduce((s, p) => s + gastoReal(p), 0), ta = ps.reduce((s, p) => s + (+p.ahorro || 0), 0);
+    res.push(['Total', Math.round(tg), Math.round(ta), tg + ta ? +(ta / (tg + ta) * 100).toFixed(1) : 0]);
+    const det = [['Fecha', 'Comercio', 'Rubro', 'Medio', 'Pagado', 'Ahorro', 'Gasto real', 'Promo', 'Reintegro', 'Foto del ticket']].concat(ps.map((p) => {
       const pr = promosData.promos.find((x) => x.id === p.promoId);
-      return [p.fecha, p.comercio || '', rubroNombre(p.rubro), medioNombre(state.medios.find((m) => m.id === p.medioId)) || '', Math.round(+p.monto || 0), Math.round(+p.ahorro || 0), pr ? pctTexto(pr) + ' ' + tipoTexto(pr) + ' ' + pr.entidad : '', p.reintegro ? (p.cobrado ? 'Cobrado' : 'Pendiente') : ''];
+      return [p.fecha, p.comercio || '', rubroNombre(p.rubro), medioNombre(state.medios.find((m) => m.id === p.medioId)) || '', Math.round(+p.monto || 0), Math.round(+p.ahorro || 0), Math.round(gastoReal(p)), pr ? pctTexto(pr) + ' ' + tipoTexto(pr) + ' ' + pr.entidad : '', !enCaja(p) && p.ahorro > 0 ? (p.cobrado ? 'Cobrado' : 'Pendiente') : '', p.foto ? 'Guardada en el celular' : ''];
     }));
     const wb = XLSX.utils.book_new();
     const s1 = XLSX.utils.aoa_to_sheet(res); s1['!cols'] = [{ wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 9 }];
@@ -563,14 +792,15 @@ VIEWS.ajustes = () => '<div class="col" style="gap:14px">' +
   '<div class="card col" data-g="zona"><label class="field"><span>Tu barrio o localidad</span><input type="text" id="a-b" value="' + esc(state.perfil.barrio) + '" placeholder="Ej.: Caballito"></label>' +
   '<div class="seg" id="a-z"><button type="button" data-z="CABA" aria-pressed="' + (state.perfil.zona === 'CABA') + '">CABA</button><button type="button" data-z="PBA" aria-pressed="' + (state.perfil.zona === 'PBA') + '">Provincia de Bs. As.</button></div>' +
   '<span class="tiny mute">Algunas promos (como Cuenta DNI) valen solo en Provincia.</span></div>' +
+  '<div class="card col" data-g="cercania" style="gap:10px"><b>Cercanía</b><div class="row between"><span>Usar mi ubicación (GPS)<br><span class="tiny mute">Redondeada a ~100 m. No se guarda en ningún servidor.</span></span><button class="switch" role="switch" data-act="gpson" aria-checked="' + !!state.perfil.gps + '" aria-label="Usar mi ubicación"></button></div><span class="small mute">Buscar comercios hasta</span><div class="seg">' + [1, 2, 5].map((k) => '<button data-act="radioset" data-v="' + k + '" aria-pressed="' + (radioKm() === k) + '">' + k + ' km</button>').join('') + '</div></div>' +
   '<div class="card col" data-g="inflacion"><label class="field"><span>Inflación mensual estimada (%) para comparar cuotas sin interés</span><input type="number" step="0.1" min="0" max="50" id="a-i" value="' + esc(state.perfil.inflacion) + '"></label></div>' +
   '<div class="card col" data-g="guia" style="gap:10px"><div class="row between"><span>Mostrar la guía la primera vez</span><button class="switch" role="switch" data-act="guiaon" aria-checked="' + state.perfil.guia + '" aria-label="Mostrar la guía"></button></div><button class="btn sm ghost" data-act="guiareset">Volver a ver todas las guías</button></div>' +
-  '<div class="card col" data-g="respaldo" style="gap:10px"><b>Respaldo</b><span class="small mute">Tus datos viven solo en este celular. Bajá una copia para pasarlos a otro.</span><div class="row"><button class="btn sm grow" data-act="backup">Descargar copia</button><label class="btn sm ghost grow" style="cursor:pointer">Cargar copia<input type="file" accept="application/json,.json" id="a-f" class="sr"></label></div></div>' +
+  '<div class="card col" data-g="respaldo" style="gap:10px"><b>Respaldo</b><span class="small mute">Tus datos viven solo en este celular. Bajá una copia para pasarlos a otro (las fotos de tickets no se incluyen).</span><div class="row"><button class="btn sm grow" data-act="backup">Descargar copia</button><label class="btn sm ghost grow" style="cursor:pointer">Cargar copia<input type="file" accept="application/json,.json" id="a-f" class="sr"></label></div></div>' +
   '<button class="btn ghost block" data-act="borrartodo" style="color:var(--coral)">Borrar todos mis datos</button>' +
   '<p class="tiny mute" style="margin:0">Conviene no pide ni guarda números de tarjeta, claves ni datos bancarios. Las promos son públicas y se actualizan todos los días; confirmalas en tu banco antes de pagar.</p></div>';
 AFTER.ajustes = () => {
-  $('#a-b').addEventListener('change', (e) => { state.perfil.barrio = e.target.value.trim(); save(); toast('Barrio guardado'); });
-  $('#a-z').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.perfil.zona = b.dataset.z; save(); render(); });
+  $('#a-b').addEventListener('change', (e) => { state.perfil.barrio = e.target.value.trim(); loc = null; save(); toast('Barrio guardado'); });
+  $('#a-z').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.perfil.zona = b.dataset.z; loc = null; save(); render(); });
   $('#a-i').addEventListener('change', (e) => { const v = parseFloat(e.target.value); if (isFinite(v) && v >= 0) { state.perfil.inflacion = v; save(); toast('Guardado'); } });
   $('#a-f').addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -583,11 +813,11 @@ AFTER.ajustes = () => {
 const GUIAS = {
   hoy: [['#ask', 'Preguntale a Conviene', 'Escribí qué tenés que comprar y cuánto, y te decimos dónde y con qué pagar.', 'b'], ['[data-g=tabs]', 'Hoy o Semana', 'En Semana ves qué día conviene comprar cada cosa.', 'b'], ['[data-g=rubros]', 'Filtrá por rubro', 'Tocá un rubro para ver solo esas promos.', 'b'], ['[data-g=lista]', 'Promos de hoy', 'Las promos vigentes hoy para tus medios. Tocá una para ver condiciones y fuente.', 't'], ['.nav', 'Menú', 'Hoy, Consultar, Mis medios y Mi ahorro, siempre a mano.', 'b']],
   semana: [['[data-g=dias]', 'Elegí el día', 'Los puntitos muestran cuántas promos hay para tus medios.', 'b'], ['[data-g=lista]', 'Promos de ese día', 'Tocá una para ver condiciones.', 't']],
-  consultar: [['[data-g=contexto]', 'Tu zona y el momento', 'Usamos tu barrio y el día, porque las promos cambian según el día.', 'b'], ['[data-g=atajos]', 'Atajos rápidos', 'Tocá un rubro y te respondemos al instante.', 'b'], ['[data-g=pedido]', 'Escribí tu pedido', 'Con tus palabras, por ejemplo: «tengo que cargar nafta». El monto es opcional.', 'b'], ['[data-g=res]', 'La mejor opción', 'Dónde ir, con qué pagar y cuánto ahorrás. Abrí Google Maps para ver el más cercano.', 't']],
-  pagar: [['[data-g=modo]', 'Dos formas de cargar', 'Escribí el importe o sacale foto al ticket.', 'b'], ['[data-g=monto]', 'Importe', 'Cuánto pagaste en total.', 'b'], ['[data-g=datos]', 'Datos de la compra', 'Comercio, medio y fecha. Corregí lo que haga falta.', 'b'], ['[data-g=rubro]', 'Rubro', 'Se detecta solo. Si lo cambiás, la app aprende para la próxima.', 't'], ['[data-g=ahorro]', 'Tu ahorro', 'Calculamos el ahorro según la promo y el tope que te queda.', 't'], ['[data-g=guardar]', 'Guardar', 'Suma el pago a Mi ahorro.', 't']],
+  consultar: [['[data-g=contexto]', 'Dónde y cuándo', 'Tocá la ubicación para usar el GPS o tu barrio, y el radio para buscar a 1, 2 o 5 km. Las promos cambian según el día.', 'b'], ['[data-g=atajos]', 'Atajos rápidos', 'Tocá un rubro y te respondemos al instante.', 'b'], ['[data-g=pedido]', 'Escribí tu pedido', 'Con tus palabras: «tengo que comprar leche y pañales», «cargar nafta el viernes», «qué día me conviene ir al súper», «con mercado pago». El monto es opcional.', 'b'], ['[data-g=res]', 'La mejor opción', 'Dónde ir, a cuántos metros está, con qué pagar y cuánto ahorrás. «Cómo llegar» abre Google Maps.', 't']],
+  pagar: [['[data-g=modo]', 'Dos formas de cargar', 'Escribí el importe o usá la foto del ticket: sacala o elegila de la galería.', 'b'], ['[data-g=monto]', 'Importe', 'Cuánto pagaste en total.', 'b'], ['[data-g=datos]', 'Datos de la compra', 'Comercio, medio y fecha. Corregí lo que haga falta.', 'b'], ['[data-g=rubro]', 'Rubro', 'Se detecta solo. Si lo cambiás, la app aprende para la próxima.', 't'], ['[data-g=descuento]', 'Descuento', 'Elegí la promo, si el descuento fue en la caja o te lo devuelven, o cargalo a mano en $ o %.', 't'], ['[data-g=ahorro]', 'Tu ahorro', 'Calculamos el ahorro según la promo y el tope que te queda.', 't'], ['[data-g=guardar]', 'Guardar', 'Suma el pago a Mi ahorro.', 't']],
   ahorro: [['[data-g=filtro]', 'Filtrá por fecha', 'Elegí un período rápido o un rango exacto.', 'b'], ['[data-g=resumen]', 'Resumen', 'Cuánto ahorraste y gastaste, y la comparación con el período anterior.', 'b'], ['[data-g=rubros]', 'Por rubro', 'En qué gastás más y cuánto ahorrás en cada rubro.', 't'], ['[data-g=reintegros]', 'Reintegros por cobrar', 'Marcá «Me llegó» cuando el banco te devuelva la plata.', 't'], ['[data-g=excel]', 'Exportar a Excel', 'Bajá el resumen y el detalle del período elegido.', 't']],
   medios: [['[data-g=agregar]', 'Agregar un medio', 'Sumá tarjetas, billeteras o efectivo. Solo el nombre.', 'b'], ['[data-g=wallet]', 'Tu billetera', 'Deslizá para ver tus medios y tocá uno para editarlo.', 'b'], ['[data-g=apodo]', 'Apodo', 'Ponele el nombre que quieras. Así aparece en las recomendaciones.', 't'], ['[data-g=activo]', 'Usar en recomendaciones', 'Apagalo para pausar un medio sin borrarlo.', 't']],
-  ajustes: [['[data-g=zona]', 'Tu zona', 'Tu barrio se usa para buscar en Google Maps. La zona filtra promos de Provincia.', 'b'], ['[data-g=inflacion]', 'Inflación', 'Sirve para saber cuánto ganás pagando en cuotas sin interés.', 'b'], ['[data-g=respaldo]', 'Respaldo', 'Bajá una copia de tus datos para no perderlos si cambiás de celular.', 't']]
+  ajustes: [['[data-g=cercania]', 'Cercanía', 'Activá el GPS para ver sucursales reales cerca y elegí hasta cuántos km buscar.', 'b'], ['[data-g=zona]', 'Tu zona', 'Tu barrio se usa para buscar en Google Maps. La zona filtra promos de Provincia.', 'b'], ['[data-g=inflacion]', 'Inflación', 'Sirve para saber cuánto ganás pagando en cuotas sin interés.', 'b'], ['[data-g=respaldo]', 'Respaldo', 'Bajá una copia de tus datos para no perderlos si cambiás de celular.', 't']]
 };
 function tour(r) {
   const pasos = (GUIAS[r] || []).filter((s) => $(s[0]));
@@ -623,37 +853,54 @@ document.addEventListener('click', (e) => {
     dia: () => { ui.dia = +b.dataset.i; render(); },
     solomios: () => { ui.soloMios = !ui.soloMios; render(); },
     promo: () => verPromo(b.dataset.id, b.dataset.fecha),
-    'calc-promo': () => { closeSheet(); ui.consulta = { texto: '', rubro: b.dataset.rubro, comercio: b.dataset.com.split(/,| o /)[0], monto: 0, fecha: hoy() }; },
-    atajo: () => { ui.consulta = { texto: '', rubro: b.dataset.r, comercio: '', monto: parseMonto($('#c-m')?.value), fecha: hoy() }; render(); },
+    'calc-promo': () => { closeSheet(); ui.consulta = { texto: '', rubro: b.dataset.rubro, comercio: cadenasDe(b.dataset.com)[0], monto: 0, fecha: hoy(), listo: true }; },
+    atajo: () => { const c0 = ui.consulta || {}; consultar({ texto: '', rubro: b.dataset.r, comercio: '', monto: parseMonto($('#c-m')?.value) || c0.monto || 0, fecha: hoy(), semana: false, medios: [], listo: true }); },
+    versemana: () => consultar({ ...(ui.consulta || {}), semana: true }),
+    verdia: () => { window.scrollTo(0, 0); consultar({ ...(ui.consulta || {}), semana: false, fecha: fromIso(b.dataset.f) }); },
+    ubic: () => sheet('<div class="col"><div class="row between"><h2 style="font-size:22px">¿Dónde buscamos?</h2><button class="icon-btn" data-close aria-label="Cerrar">×</button></div>' +
+      '<button class="btn block" data-act="gpsahora">Usar mi ubicación (GPS)</button><span class="tiny mute">Se usa redondeada a unos 100 m, solo para buscar sucursales cerca. No se guarda en ningún servidor.</span>' +
+      '<a class="btn ghost block" href="#ajustes" data-close>Usar mi barrio' + (state.perfil.barrio ? ' (' + esc(state.perfil.barrio) + ')' : '') + '</a></div>'),
+    gpsahora: async () => { closeSheet(); toast('Buscando tu ubicación…'); const l = await ubicacion(true); if (l) { toast('Listo, usamos tu ubicación'); if (ruta() === 'consultar') render(); } },
+    radio: () => { const op = [1, 2, 5]; state.perfil.radio = op[(op.indexOf(radioKm()) + 1) % op.length]; save(); const c = ui.consulta; render(); toast('Buscando hasta ' + radioKm() + ' km'); },
     yapague: () => {
-      const c2 = ui.consulta || {};
-      ui.pago = { modo: 'importe', monto: c2.monto ? String(Math.round(c2.monto)) : '', comercio: (promosData.promos.find((x) => x.id === b.dataset.id)?.comercio || '').split(/,| o /)[0], rubro: c2.rubro || '', medioId: b.dataset.m, fecha: iso(hoy()), promoId: b.dataset.id, auto: !!c2.rubro };
+      const c2 = ui.consulta || {}; const pr = promosData.promos.find((x) => x.id === b.dataset.id); const ah = +b.dataset.a || 0;
+      const caja = pr ? pr.tipo === 'descuento' : true;
+      const monto = c2.monto ? Math.round(caja ? c2.monto - ah : c2.monto) : '';
+      ui.pago = { ...nuevoPago(), monto: monto ? String(monto) : '', comercio: pr ? cadenasDe(pr.comercio)[0] : '', rubro: c2.rubro || '', medioId: b.dataset.m, fecha: iso(c2.fecha || hoy()), promoId: b.dataset.id, auto: !!c2.rubro, enCaja: caja };
       go('pagar');
     },
-    pmodo: () => { ui.pago.modo = b.dataset.v; render(); },
+    pmodo: () => { ui.pago.modo = b.dataset.v; guardarBorrador(); render(); },
+    fotoclick: () => { if (ui.pago) { ui.pago.esperandoFoto = true; guardarBorrador(); } },
+    encaja: () => { ui.pago.enCaja = b.dataset.v === '1'; $$('[data-act=encaja]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pagoRes(); },
+    descmodo: () => { ui.pago.descModo = b.dataset.v; $$('[data-act=descmodo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pagoRes(); },
     prubro: () => {
-      const p = ui.pago; p.rubro = b.dataset.v; p.auto = false;
+      const p = ui.pago; p.rubro = b.dataset.v; p.auto = false; p.promoId = undefined;
       $$('[data-act=prubro]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      $('[data-g=rubro] .tiny').textContent = 'Elegiste el rubro'; pagoAhorroBox();
+      const t = $('#p-rubtxt'); if (t) t.textContent = 'Elegiste el rubro'; pagoPromos();
     },
     nuevorubro: () => sheet('<form class="col" id="nr"><h2 style="font-size:22px">Crear rubro</h2><label class="field"><span>Nombre</span><input type="text" id="nr-n" maxlength="24" placeholder="Ej.: Mascotas"></label><button class="btn block">Crear</button></form>', (el) => {
       $('#nr', el).addEventListener('submit', (ev) => { ev.preventDefault(); const n = $('#nr-n', el).value.trim(); if (!n) return; const id = 'c-' + uid(); state.rubrosCustom.push({ id, n }); ui.pago.rubro = id; ui.pago.auto = false; save(); closeSheet(); render(); });
     }),
-    guardarpago: () => {
+    guardarpago: async () => {
       const p = ui.pago; const monto = parseMonto($('#p-monto').value);
       if (!monto) { toast('Escribí el importe'); $('#p-monto').focus(); return; }
       if (!p.rubro) { toast('Elegí un rubro'); return; }
       p.comercio = $('#p-com').value.trim();
-      const det = detectarRubro(p.comercio);
+      const det = (() => { const c = norm(p.comercio); return c ? (interpretar(p.comercio).rubro || '') : ''; })();
       if (p.comercio && p.rubro !== det) state.aprendizaje[norm(p.comercio)] = p.rubro;
-      const promo = promosData.promos.find((x) => x.id === p.promoId);
-      state.pagos.push({ id: uid(), fecha: $('#p-fecha').value || iso(hoy()), comercio: p.comercio, rubro: p.rubro, monto, ahorro: Math.round(p.ahorro || 0), medioId: $('#p-medio').value, promoId: p.promoId || '', reintegro: !!(promo && promo.tipo === 'reintegro'), cobrado: false });
-      save(); ui.pago = null; toast('Pago guardado'); go('ahorro');
+      const id = uid();
+      let foto = false;
+      if (p.foto && p.guardaFoto) { try { await fotos.guardar(id, p.foto); foto = true; } catch (e) { toast('No se pudo guardar la foto en este celular'); } }
+      state.pagos.push({ id, fecha: $('#p-fecha').value || iso(hoy()), comercio: p.comercio, rubro: p.rubro, monto, ahorro: Math.round(p.ahorro || 0), medioId: $('#p-medio').value, promoId: p.promoId || '', enCaja: p.enCaja !== false, reintegro: p.enCaja === false && p.ahorro > 0, cobrado: false, foto });
+      save(); ui.pago = null; try { sessionStorage.removeItem(DRAFT); } catch (e) {} toast('Pago guardado'); go('ahorro');
     },
-    nuevopago: () => { ui.pago = null; },
+    nuevopago: () => { ui.pago = null; try { sessionStorage.removeItem(DRAFT); } catch (e) {} },
     filtro: () => { ui.filtro = b.dataset.v; render(); },
     cobrado: () => { const p = state.pagos.find((x) => x.id === b.dataset.id); if (p) { p.cobrado = true; save(); render(); toast('¡Bien! Reintegro cobrado'); } },
-    borrarpago: () => sheet('<div class="col"><h2 style="font-size:20px">¿Borrar este pago?</h2><p class="mute" style="margin:0">No se puede deshacer.</p><div class="row"><button class="btn ghost grow" data-close>Cancelar</button><button class="btn grow" id="ok-b">Borrar</button></div></div>', (el) => { $('#ok-b', el).addEventListener('click', () => { state.pagos = state.pagos.filter((x) => x.id !== b.dataset.id); save(); closeSheet(); render(); }); }),
+    verticket: async () => { let src = null; try { src = await fotos.leer(b.dataset.id); } catch (e) {} sheet('<div class="col"><div class="row between"><h2 style="font-size:20px">Foto del ticket</h2><button class="icon-btn" data-close aria-label="Cerrar">×</button></div>' + (src ? '<img alt="Foto del ticket" style="width:100%;border-radius:12px" src="' + esc(src) + '">' : '<p class="mute">No encontramos la foto en este celular.</p>') + '</div>'); },
+    borrarpago: () => sheet('<div class="col"><h2 style="font-size:20px">¿Borrar este pago?</h2><p class="mute" style="margin:0">Se borra también la foto del ticket, si la guardaste. No se puede deshacer.</p><div class="row"><button class="btn ghost grow" data-close>Cancelar</button><button class="btn grow" id="ok-b">Borrar</button></div></div>', (el) => { $('#ok-b', el).addEventListener('click', () => { state.pagos = state.pagos.filter((x) => x.id !== b.dataset.id); fotos.borrar(b.dataset.id).catch(() => {}); save(); closeSheet(); render(); }); }),
+    gpson: async () => { if (state.perfil.gps) { state.perfil.gps = false; loc = null; save(); render(); } else { const l = await ubicacion(true); if (!l) toast('No pudimos activar la ubicación'); render(); } },
+    radioset: () => { state.perfil.radio = +b.dataset.v; save(); render(); },
     excel: () => exportarExcel(),
     agregar: () => formMedio(null),
     editar: () => formMedio(state.medios[ui.medioSel]),
@@ -667,7 +914,7 @@ document.addEventListener('click', (e) => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = url; l.download = 'Conviene copia ' + iso(hoy()) + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
-    borrartodo: () => sheet('<div class="col"><h2 style="font-size:20px">¿Borrar todos tus datos?</h2><p class="mute" style="margin:0">Se borran tus medios, pagos y ajustes de este celular. No se puede deshacer.</p><div class="row"><button class="btn ghost grow" data-close>Cancelar</button><button class="btn grow" id="ok-t">Borrar todo</button></div></div>', (el) => { $('#ok-t', el).addEventListener('click', () => { state = structuredClone(BASE); save(); closeSheet(); go('hoy'); render(); }); })
+    borrartodo: () => sheet('<div class="col"><h2 style="font-size:20px">¿Borrar todos tus datos?</h2><p class="mute" style="margin:0">Se borran tus medios, pagos, fotos de tickets y ajustes de este celular. No se puede deshacer.</p><div class="row"><button class="btn ghost grow" data-close>Cancelar</button><button class="btn grow" id="ok-t">Borrar todo</button></div></div>', (el) => { $('#ok-t', el).addEventListener('click', () => { state = structuredClone(BASE); save(); try { indexedDB.deleteDatabase('conviene'); sessionStorage.removeItem(DRAFT); } catch (e) {} closeSheet(); go('hoy'); render(); }); })
   };
   S[a] && S[a]();
 });
